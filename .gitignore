@@ -5,4 +5,5 @@
 .trash/
 .stversions/
 .stfolder/
+.stignore
 *.sync-conflict-*
