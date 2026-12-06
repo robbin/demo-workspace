@@ -12,7 +12,7 @@ description: 当用户需要从知识库查询定位原则、企业咨询、AI �
 | 问题涉及 | 优先搜索目录 |
 | --- | --- |
 | 个人定位、价值观、表达原则、商业模式、当前阶段重点 | 根目录 `个人定位与原则.md`，当前阶段安排查 `LifeOS/Reminders/plan.md`，再按需查 `Knowledge/` |
-| 管理、领导力、创业、读书、乔布斯、思维模型、个人心法与复盘 | `Knowledge/Management/`、`Knowledge/Startup/`、`Knowledge/BookNotes/`、`Knowledge/Jobs/`、`Knowledge/RightView/`、`Knowledge/Thoughts/` |
+| 管理、领导力、创业、读书、乔布斯、个人心法与复盘 | `Knowledge/Management/`、`Knowledge/Startup/`、`Knowledge/BookNotes/`、`Knowledge/Jobs/`、`Knowledge/Thoughts/` |
 | 软件工具安装、配置、命令、快捷键、排错与本地模型使用 | `Software/macOS/` |
 | 开发、设计、AI 工作流与产品实践、技能与记忆管理、本地与远程协作 | `Software/Practice/` |
 | 具体产品构想、需求、设计与技术方案 | `Software/Products/` |
