@@ -29,7 +29,7 @@ description: Use only when the user explicitly asks to process or distribute Not
 | 联系人、约见、人际互动 | 建议转 `/crm` 写入 `CRM/`；不直接把联系人事实散落进普通笔记 |
 | 企业咨询经营、企业培训课程、服务材料、客户项目 | `Consulting/Business/`、`Consulting/Training/` 或 `Consulting/Customers/` 下对应客户文件；无法确定客户归属时先问 |
 | 个人 IP 观点与方法体系 | `Writing/Framework/` |
-| 内容方法论、选题与写作规范 | `Writing/Playbook/` |
+| 内容方法论、选题、写作规范与平台运营复盘 | `Writing/Playbook/`、`Writing/Operation/` |
 | 文章项目与视频项目 | 未形成方案的素材保留在 `Notes/`；已有明确项目归属时，经批准进入 `Writing/Articles/` 或 `Writing/Videos/` 既有项目；已讨论确定的选题按需进入 `Writing/Topics/Inbox/` |
 | 长期定位、业务重点、价值观与表达原则 | 建议更新根目录 `个人定位与原则.md`；须明确批准 |
 | 当前阶段目标、期限、达成状态与跨日任务 | 阶段目标与验收建议更新 `LifeOS/Reminders/plan.md`，跨日任务、当天动作与约见待办更新 `LifeOS/Reminders/tasks.md`；须明确批准，不在其他页面另设当前安排 |

@@ -12,7 +12,7 @@
 
 | 目录 | 放什么 |
 | --- | --- |
-| `Writing/` | 内容创作与个人 IP：`Articles/` 文章项目（每篇含素材、正文、发布物料三件套）、`Framework/` 观点与方法论、`Videos/` 视频项目、`Topics/Inbox/` 选题池、`Playbook/` 创作规范 |
+| `Writing/` | 内容创作与个人 IP：`Articles/` 文章项目（三件套）、`Framework/` 观点与方法论、`Videos/` 完整与轻量视频项目、`Topics/Inbox/` 选题池、`Playbook/` 创作与剪辑手册、`Operation/` 平台定位与数据复盘 |
 | `Consulting/` | 企业咨询与培训：`Customers/` 客户需求与方案、`Training/` 培训大纲与演示稿、`Business/` 服务与报价说明 |
 | `CRM/` | 个人联系人管理：`Contacts/` 51 位虚构联系人档案，`Contacts.base` 原生表格视图 |
 | `Notes/` | 外部输入与热点：`News/` AI 行业日报与中英文热点简报、`Clippings/` 网页剪藏文章、`Inbox/` 零散灵感碎片 |
