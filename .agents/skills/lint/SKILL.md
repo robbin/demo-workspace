@@ -25,7 +25,7 @@ description: Use when the user explicitly asks for "lint", "知识库健康检�
 
 | 目录 | 重点 | 孤立页面是否算问题 |
 | --- | --- | --- |
-| `Knowledge/`（含 `Thoughts/`）、`Writing/Framework/`、`Writing/Playbook/` | 交叉引用与概念重复 | 是 |
+| `Knowledge/`、`Writing/Framework/`、`Writing/Playbook/` | 交叉引用与概念重复 | 是 |
 | `Consulting/Business/`、`Consulting/Training/` | 方法论、服务材料的关联与时效 | 是 |
 | `Consulting/Customers/`、`Writing/Articles/`、`Writing/Videos/`、`Writing/Topics/` | 项目完整性、语义时效与适用模板；不把原始素材缺少 frontmatter 当错误 | 否 |
 | `Software/macOS/`、`Software/Practice/` | 软件配置、AI 工具链、开发与产品实践的适用环境、版本和时效 | 否 |

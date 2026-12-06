@@ -16,7 +16,7 @@ type: config
 | `Consulting/` | 客户档案、咨询提案、企业培训大纲与案例 |
 | `CRM/` | 联系人档案（`Contacts/`）与表格视图（`Contacts.base`） |
 | `Notes/` | 未整理的外部输入：`News/` 热点新闻与周报、`Clippings/` 网页剪藏、`Inbox/` 碎片 |
-| `Knowledge/` | 长期知识与个人思考：读书笔记、管理、创业、思维模型及 `Thoughts/` 心法复盘 |
+| `Knowledge/` | 长期知识与个人思考：读书笔记、乔布斯专题、管理、创业与个人心法 |
 | `LifeOS/` | 阶段计划与待办（`Reminders/`）、健康、英语、投资原则与月度便签 |
 | `Software/` | 软件工具备忘、AI 工作流实践与产品构想 |
 | `Outputs/` | 新生成的报告、演示大纲、提案与文章草稿的默认输出目录 |

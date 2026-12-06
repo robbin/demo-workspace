@@ -24,8 +24,7 @@ description: Use only when the user explicitly asks to process or distribute Not
 | 软件工具安装、配置、命令、快捷键、排错与恢复备忘，含跨平台 CLI、AI 工具、Agent 接入和本地模型安装使用 | `Software/macOS/` |
 | 开发、设计、AI 工作流与产品实践、任务实现、技能与记忆管理、整体环境架构、本地与远程协作、部署与推广 | `Software/Practice/` |
 | 具体产品构想、需求、设计与技术方案 | `Software/Products/` |
-| 个人思考与心法、行动与拖延、自我认知、人生体会与复盘 | `Knowledge/Thoughts/` |
-| 读书笔记、管理、创业、沟通 | `Knowledge/BookNotes/`、`Knowledge/Management/`、`Knowledge/Startup/` 等对应目录 |
+| 读书笔记、管理、创业、个人心法与沟通 | `Knowledge/BookNotes/`、`Knowledge/Management/`、`Knowledge/Startup/` 等对应目录 |
 | 人物研读、传记（如乔布斯） | `Knowledge/Jobs/` |
 | 投资、健康、英语、个人事务、月度便签 | `LifeOS/Investment/`、`Health/`、`English/`、`Memos/`、`Notes/` |
 | 联系人、约见、人际互动 | 建议转 `/crm` 写入 `CRM/`；不直接把联系人事实散落进普通笔记 |
