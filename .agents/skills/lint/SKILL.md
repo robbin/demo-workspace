@@ -29,7 +29,6 @@ description: Use when the user explicitly asks for "lint", "知识库健康检�
 | `Consulting/Business/`、`Consulting/Training/` | 方法论、服务材料的关联与时效 | 是 |
 | `Consulting/Customers/`、`Writing/Articles/`、`Writing/Videos/`、`Writing/Topics/` | 项目完整性、语义时效与适用模板；不把原始素材缺少 frontmatter 当错误 | 否 |
 | `Software/macOS/`、`Software/Practice/` | 软件配置、AI 工具链、开发与产品实践的适用环境、版本和时效 | 否 |
-| `Software/Products/` | 产品构想的关联与时效 | 视情况 |
 | `LifeOS/`（含 `LifeOS/Reminders/`、`LifeOS/Notes/`）、`CRM/` | 时效、关键字段与前后矛盾 | 否 |
 | `Notes/Inbox/`、`Notes/Clippings/`、`Notes/Conversation/` | 未处理 backlog（子目录不存在时静默跳过） | 不适用 |
 

@@ -17,8 +17,8 @@ type: config
 | `CRM/` | 联系人档案（`Contacts/`）与表格视图（`Contacts.base`） |
 | `Notes/` | 未整理的外部输入：`News/` 热点新闻与周报、`Clippings/` 网页剪藏、`Inbox/` 碎片 |
 | `Knowledge/` | 长期知识与个人思考：读书笔记、乔布斯专题、管理、创业与个人心法 |
-| `LifeOS/` | 阶段计划与待办（`Reminders/`）、健康、英语、投资原则与月度便签 |
-| `Software/` | 软件工具备忘、AI 工作流实践与产品构想 |
+| `LifeOS/` | 阶段计划与待办（`Reminders/`）、健康管理、投资研究与月度便签 |
+| `Software/` | 软件工具备忘（`macOS/`）与 AI 工作流实践（`Practice/`） |
 | `Outputs/` | 新生成的报告、演示大纲、提案与文章草稿的默认输出目录 |
 
 ## 协作边界（必须遵守）

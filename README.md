@@ -17,8 +17,8 @@
 | `CRM/` | 个人联系人管理：`Contacts/` 51 位虚构联系人档案，`Contacts.base` 原生表格视图 |
 | `Notes/` | 外部输入与热点：`News/` AI 行业日报与中英文热点简报、`Clippings/` 网页剪藏文章、`Inbox/` 零散灵感碎片 |
 | `Knowledge/` | 长期知识与个人思考：`BookNotes/` 读书笔记、`Jobs/` 乔布斯专题、`Management/` 管理思考、`Startup/` 创业方法与个人心法 |
-| `LifeOS/` | 日常运作中枢：`Reminders/` 阶段计划与待办任务、`Investment/` 投资原则、`Health/` 健康记录、`English/` 英语学习、`Notes/` 月度便签 |
-| `Software/` | 工具与实践：`macOS/` 本机工具备忘、`Practice/` AI 工作流实践、`Products/` 产品构想 |
+| `LifeOS/` | 日常运作中枢：`Reminders/` 阶段计划与待办任务、`Investment/` 投资研究与纪律、`Health/` 健康与训练计划、`Notes/` 月度便签 |
+| `Software/` | 工具与实践：`macOS/` 本机工具备忘、`Practice/` AI 工作流实践 |
 | `Outputs/` | 课程实操成果存放区（报告、PPT 大纲、文章初稿、提案草稿等） |
 
 ## 快速开始
