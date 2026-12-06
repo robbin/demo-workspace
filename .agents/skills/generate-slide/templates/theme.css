@@ -1,0 +1,61 @@
+/* Calm sharing theme, adapted from the Inno reference design. No project branding. */
+:root {
+  --paper: #f7f7f2;
+  --ink: #182e43;
+  --muted: #60717c;
+  --accent: #3e8278;
+  --tint: #e4eeea;
+  --card: #fff;
+}
+* { box-sizing: border-box; }
+html { background: #dce2e5; }
+body { margin: 0; color: var(--ink); font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-weight: 400; }
+.slide { width: 1280px; height: 720px; padding: 48px 64px 64px; background: var(--paper); position: relative; margin: 24px auto; break-after: page; break-inside: avoid; }
+header { display: flex; justify-content: space-between; gap: 24px; font-size: 13px; letter-spacing: 2px; color: #47776f; }
+header span:last-child { color: #73808a; letter-spacing: 1px; }
+h1 { font-size: 45px; line-height: 1.3; font-weight: 600; letter-spacing: -1px; margin: 32px 0 14px; }
+h3 { font-size: 25px; font-weight: 500; line-height: 1.45; margin: 15px 0; }
+p { font-size: 24px; line-height: 1.6; margin: 0; }
+.lead { color: var(--muted); font-size: 24px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 38px; }
+.cards article { background: var(--card); padding: 28px; min-height: 250px; }
+.cards p { font-size: 23px; color: #596975; }
+.num { font-size: 35px; color: var(--accent); font-family: Georgia, serif; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 38px; }
+.compare article { padding: 32px; background: var(--card); }
+.compare h3 { font-size: 30px; }
+.compare p { color: var(--muted); }
+.compare .tint { background: var(--tint); }
+label { display: block; font-size: 15px; letter-spacing: 1px; color: #47776f; }
+.note { font-size: 18px; color: #6b7981; margin-top: 24px; }
+.flow { display: flex; gap: 28px; margin-top: 38px; }
+.flow > div { flex: 1; min-width: 0; background: #e8eeea; padding: 26px; position: relative; }
+.flow > div + div::before { content: '→'; position: absolute; left: -25px; top: 74px; color: #467e74; font-size: 24px; }
+.flow span { font-size: 16px; color: #467e74; }
+.flow p { font-size: 23px; color: #586a73; }
+.demo { margin-top: 28px; background: var(--card); padding: 20px 26px; }
+.demo p { font-size: 22px; margin-top: 7px; }
+.callout { margin-top: 32px; font-size: 28px; color: #38746b; }
+.table { margin-top: 32px; }
+.row { display: grid; grid-template-columns: 1fr 1.4fr 1.8fr; gap: 25px; align-items: center; padding: 18px 24px; background: var(--card); margin-bottom: 4px; }
+.row h3 { font-size: 23px; margin: 0; }
+.row p { font-size: 22px; }
+.th { background: var(--tint); color: #47776f; font-size: 18px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 32px; align-items: center; }
+.split img, .split svg { width: 100%; max-height: 360px; object-fit: contain; }
+.cover h1 { font-size: 64px; margin-top: 66px; line-height: 1.25; }
+.cover .lead { margin-top: 24px; }
+.speaker { margin-top: 60px; font-size: 25px; }
+.speaker small { display: block; font-size: 17px; color: #7a858b; margin-top: 13px; }
+.questions { margin-top: 38px; }
+.questions p { font-size: 28px; margin: 22px 0; }
+.questions span { display: inline-block; width: 64px; color: #5b9588; font-size: 21px; }
+.closing { margin-top: 32px; color: #3c7d72; font-size: 42px; }
+footer { position: absolute; bottom: 27px; left: 64px; right: 64px; display: flex; justify-content: space-between; gap: 24px; font-size: 12px; color: #81908f; letter-spacing: 1px; }
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  html { background: white; }
+  .slide { margin: 0; }
+  .slide:last-child { break-after: auto; }
+}
+@media screen and (max-width: 1280px) { .slide { margin: 12px 0; } }

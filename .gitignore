@@ -7,3 +7,6 @@
 .stfolder/
 .stignore
 *.sync-conflict-*
+
+__pycache__/
+*.pyc
