@@ -1,0 +1,36 @@
+# AI 个人知识库示范工作区（Demo Workspace）
+
+这是一套配套《AI 个人知识库》课程的开源示范工作区，采用「Obsidian（阅读编辑）+ Pi Agent（读写执行）」的本地纯文本架构。
+
+你可以直接克隆或下载本目录，用 Obsidian 打开它，并把 Pi Agent 的工作目录指向这里，立即跟着课程体验 4 个高频真实场景：
+1. 扔进几篇资料，10 分钟出一份有依据的深度报告
+2. 从过往笔记里提炼主线，直接生成演示 PPT 大纲与成品
+3. 用自然语言管理 52 位联系人档案，出差前一句问出组局建议（个人 CRM）
+4. 调用自己的真实案例和观点，起草有个人味道的文章或商业提案
+
+## 目录地图
+
+| 目录 | 放什么 |
+| --- | --- |
+| `Writing/` | 内容创作与个人 IP：`Articles/` 公开文章、`Framework/` 观点与方法论、`Videos/` 视频项目、`Topics/Inbox/` 选题池、`Playbook/` 创作规范 |
+| `Consulting/` | 企业咨询与培训：`Customers/` 客户需求与方案、`Training/` 培训大纲与演示稿、`Business/` 服务与报价说明 |
+| `CRM/` | 个人联系人管理：`Contacts/` 52 位虚构联系人档案，`Contacts.base` 原生表格视图 |
+| `Notes/` | 外部输入与热点：`News/` AI 行业新闻与周报、`Clippings/` 网页剪藏文章、`Inbox/` 零散灵感碎片 |
+| `Knowledge/` | 长期知识沉淀：`BookNotes/` 读书笔记、`Management/` 管理思考、`Startup/` 创业方法、`RightView/` 思维模型 |
+| `Thoughts/` | 个人思考与阶段复盘：`人生复盘/` 年度与阶段复盘示范 |
+| `LifeOS/` | 日常运作中枢：`Reminders/` 阶段计划与待办任务、`Investment/` 投资原则、`Health/` 健康记录、`English/` 英语学习、`Notes/` 月度便签 |
+| `Software/` | 工具与实践：`macOS/` 本机工具备忘、`Practice/` AI 工作流实践、`Products/` 产品构想 |
+| `Outputs/` | 课程实操成果存放区（报告、PPT 大纲、文章初稿、提案草稿等） |
+
+## 快速开始
+
+1. 用 Obsidian 选择「打开本地仓库」，指向本目录。
+2. 打开 `CRM/Contacts.base` 看看原生联系人表格，打开关系图谱（Graph View）看看人物之间的关联网络。
+3. 启动 Pi Agent，将工作目录设为本目录，试着向它提问：
+   - “帮我查一下北京有哪些做 AI 或投资的联系人，下周去出差优先约谁？”
+   - “结合 `Notes/Clippings/` 和 `Writing/Framework/` 里的资料，给我出一份企业落地 AI Agent 的短报告，标注引用来源。”
+   - “根据 `Consulting/Customers/` 里星河科技的需求，结合我过去的案例，起草一份培训与咨询提案框架。”
+
+## 数据说明
+
+本仓库专为教学与公开演示构建。所有联系人、企业客户需求、咨询案例、个人待办与复盘细节均为虚构或脱敏示范样本，不含任何真实个人隐私或商业机密。

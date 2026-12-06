@@ -1,0 +1,51 @@
+filters:
+  and:
+    - file.inFolder("CRM/Contacts")
+    - file.ext == "md"
+    - '!file.path.contains("/.stversions/")'
+properties:
+  file.name:
+    displayName: 联系人档案
+  note.name:
+    displayName: 姓名
+  note.company:
+    displayName: 公司
+  note.title:
+    displayName: 职位
+  note.industry:
+    displayName: 行业
+  note.location:
+    displayName: 城市
+  note.relationship:
+    displayName: 关系
+  note.last_contact:
+    displayName: 最后联系
+  note.status:
+    displayName: 状态
+views:
+  - type: table
+    name: 全部联系人
+    order:
+      - file.name
+      - name
+      - company
+      - title
+      - industry
+      - location
+      - relationship
+      - last_contact
+      - status
+    sort:
+      - property: last_contact
+        direction: DESC
+      - property: location
+        direction: ASC
+      - property: status
+        direction: DESC
+      - property: file.name
+        direction: ASC
+    columnSize:
+      note.company: 201
+      note.title: 155
+      note.industry: 151
+      note.location: 102
