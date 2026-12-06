@@ -1,6 +1,7 @@
 ---
 title: Obsidian 个性化设置
 type: note
+tags: [macOS, 工具]
 ---
 
 # Obsidian 个性化设置

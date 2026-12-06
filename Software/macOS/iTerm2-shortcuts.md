@@ -1,6 +1,7 @@
 ---
 title: iTerm2 shortcuts
 type: note
+tags: [macOS, 工具]
 ---
 
 # iTerm2 快捷键

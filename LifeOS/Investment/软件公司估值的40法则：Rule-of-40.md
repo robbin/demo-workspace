@@ -1,6 +1,7 @@
 ---
 title: 软件公司估值的40法则：Rule of 40
 type: note
+tags: [投资]
 ---
 
 [https://www.appeconomyinsights.com/p/the-rule-of-40-explained](https://www.appeconomyinsights.com/p/the-rule-of-40-explained)

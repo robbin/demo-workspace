@@ -17,7 +17,7 @@ description: 当用户需要从知识库查询定位原则、企业咨询、AI �
 | 开发、设计、AI 工作流与产品实践、技能与记忆管理、本地与远程协作 | `Software/Practice/` |
 | 企业 AI 咨询、企业培训课程、服务边界、客户需求与案例 | `Consulting/Business/`、`Consulting/Training/`、`Consulting/Customers/` |
 | 投资、健康、个人事务、月度便签 | `LifeOS/Investment/`、`LifeOS/Health/`、`LifeOS/Notes/` |
-| 内容创作、观点方法、运营复盘、选题、文章与视频项目 | `Writing/Framework/`、`Writing/Playbook/`、`Writing/Operation/`、`Writing/Topics/`、`Writing/Articles/`、`Writing/Videos/` |
+| 内容创作、观点方法、选题、文章与视频项目 | `Writing/Framework/`、`Writing/Playbook/`、`Writing/Topics/`、`Writing/Articles/`、`Writing/Videos/` |
 | 行业新闻、热点专题与剪藏资料 | `Notes/News/`、`Notes/Clippings/`、`Notes/Inbox/` |
 | 当前任务、待办事项与阶段验收 | `LifeOS/Reminders/tasks.md` 与 `LifeOS/Reminders/plan.md`；不用计划推断任务已完成 |
 | 联系人、人脉、约见 | 转用 `/crm`，不在本 Skill 直接检索联系人 |

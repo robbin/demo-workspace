@@ -1,6 +1,7 @@
 ---
 title: NPM使用方法
 type: note
+tags: [macOS, 工具]
 ---
 
 # NPM 使用方法

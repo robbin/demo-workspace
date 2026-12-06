@@ -1,6 +1,7 @@
 ---
 title: 为什么创业：AI是我的心之所向
 type: note
+tags: [创业, 心法]
 ---
 
 # 为什么创业：AI是我的心之所向
@@ -80,10 +81,6 @@ type: note
 AI时代刚刚开始，现在只能摸索着前进。但我非常坚定的知道：我会在AI的时代继续奋斗十年以上。希望在未来实现更大的人生价值。
 
 ## 相关页面
-- [[Knowledge/Jobs/乔布斯斯坦福演讲]]
-- [[Knowledge/Management/工匠与锤子创造者还是工具人]]
-- [[Knowledge/Management/怎样以创业者的心态「打工」]]
-- [[Knowledge/Memoirs/robbin的自白：You've-got-to-find-what-you-love]]
 - 
 - [[创业心法]]
 - 

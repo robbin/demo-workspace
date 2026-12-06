@@ -12,7 +12,7 @@
 
 | 目录 | 放什么 |
 | --- | --- |
-| `Writing/` | 内容创作与个人 IP：`Articles/` 文章项目（三件套）、`Framework/` 观点与方法论、`Videos/` 完整与轻量视频项目、`Topics/Inbox/` 选题池、`Playbook/` 创作与剪辑手册、`Operation/` 平台定位与数据复盘 |
+| `Writing/` | 内容创作与个人 IP：`Articles/` 文章项目（三件套）、`Framework/` 观点与方法论、`Videos/` 完整与轻量视频项目、`Topics/Inbox/` 选题池、`Playbook/` 创作与剪辑手册 |
 | `Consulting/` | 企业咨询与培训：`Customers/` 客户需求与方案、`Training/` 培训大纲与演示稿、`Business/` 服务与报价说明 |
 | `CRM/` | 个人联系人管理：`Contacts/` 51 位虚构联系人档案，`Contacts.base` 原生表格视图 |
 | `Notes/` | 外部输入与热点：`News/` AI 行业日报与中英文热点简报、`Clippings/` 网页剪藏文章、`Inbox/` 零散灵感碎片 |
@@ -23,7 +23,7 @@
 
 ## 快速开始
 
-1. 用 Obsidian 选择「打开本地仓库」，指向本目录。
+1. 用 Obsidian（推荐 1.9 及以上版本，以支持原生 Bases 表格视图）选择「打开本地仓库」，指向本目录。
 2. 打开 `CRM/Contacts.base` 看看原生联系人表格，打开关系图谱（Graph View）看看人物之间的关联网络。
 3. 启动 Pi Agent，将工作目录设为本目录，试着向它提问：
    - “帮我查一下北京有哪些做 AI 或投资的联系人，下周去出差优先约谁？”

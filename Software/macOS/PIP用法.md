@@ -1,6 +1,7 @@
 ---
 title: PIP 用法
 type: note
+tags: [macOS, 工具]
 ---
 
 # pip 用法

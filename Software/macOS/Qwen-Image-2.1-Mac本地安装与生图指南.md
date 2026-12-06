@@ -552,4 +552,4 @@ uv pip install \
 - [MFLUX 已测试提交的参考图编辑文档，已验收单参考图换装案例](https://github.com/mflux-community/mflux/blob/0db686992d65cbd84bd925dfce23b77ad0bedf7d/src/mflux/models/qwen21/reference/README.md)
 - [模型许可证](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE)
 
-相关笔记：[[mlx-whisper-音频转文字]]。
+相关笔记：mlx-whisper-音频转文字。

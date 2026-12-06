@@ -1,6 +1,7 @@
 ---
 title: Think Different
 type: note
+tags: [乔布斯, 人物研读]
 ---
 
 # Think Different
@@ -10,13 +11,8 @@ type: note
 Here's to the crazy ones. The misfits. The rebels. The troublemakers. The round pegs in the square holes. The ones who see things differently. They're not fond of rules. And they have no respect for the status quo. You can quote them, disagree with them, glorify or vilify them. About the only thing you can't do is ignore them. Because they change things. They push the human race forward. And while some may see them as the crazy ones, we see genius. Because the people who are crazy enough to think they can change the world, are the ones who do.
 
 ## 相关页面
-- [[Knowledge/Jobs/乔布斯斯坦福演讲]]
 - [[Knowledge/Jobs/乔布斯的管理课]]
 - [[Knowledge/Jobs/乔布斯的魔力演讲读后感]]
-- [[Knowledge/Jobs/乔布斯自述：真实的我]]
 - [[Knowledge/Jobs/揭秘乔布斯发布会成功秘诀：如何做到疯狂而伟大]]
-- [[Knowledge/Jobs/电影乔布斯读后感]]
-- [[Knowledge/Jobs/苹果取得成功所依赖的4个关键因素]]
 - [[Knowledge/Jobs/读乔布斯传]]
-- [[Knowledge/Management/从大佬一抓就死说起]]
 - [[Knowledge/Startup/范凯做产品的经验和感悟]]

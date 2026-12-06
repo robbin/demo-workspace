@@ -1,6 +1,7 @@
 ---
 title: 我的SEO经验
 type: note
+tags: [AI工作流, 工程实践]
 ---
 
 # 我的 SEO 经验
