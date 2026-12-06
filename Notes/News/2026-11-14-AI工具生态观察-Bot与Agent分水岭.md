@@ -17,4 +17,4 @@ tags: [AI新闻, 专题观察, Bot, Agent]
 不要试图用一个工具包打天下，而是做好分工：云端 Bot 负责碎片时间检索与快聊，本地常驻 Agent 守着你的个人知识库负责沉淀、检索和深度交付。
 
 ## 关联文章
-- [[Writing/Articles/2026-11-16-Bot与Agent的区别与选择]]
+- [[Writing/Articles/2026-11-16-Bot与Agent的区别与选择/01-文章|2026-11-16-Bot与Agent的区别与选择]]

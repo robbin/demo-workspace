@@ -12,12 +12,11 @@
 
 | 目录 | 放什么 |
 | --- | --- |
-| `Writing/` | 内容创作与个人 IP：`Articles/` 公开文章、`Framework/` 观点与方法论、`Videos/` 视频项目、`Topics/Inbox/` 选题池、`Playbook/` 创作规范 |
+| `Writing/` | 内容创作与个人 IP：`Articles/` 文章项目（每篇含素材、正文、发布物料三件套）、`Framework/` 观点与方法论、`Videos/` 视频项目、`Topics/Inbox/` 选题池、`Playbook/` 创作规范 |
 | `Consulting/` | 企业咨询与培训：`Customers/` 客户需求与方案、`Training/` 培训大纲与演示稿、`Business/` 服务与报价说明 |
-| `CRM/` | 个人联系人管理：`Contacts/` 52 位虚构联系人档案，`Contacts.base` 原生表格视图 |
-| `Notes/` | 外部输入与热点：`News/` AI 行业新闻与周报、`Clippings/` 网页剪藏文章、`Inbox/` 零散灵感碎片 |
-| `Knowledge/` | 长期知识沉淀：`BookNotes/` 读书笔记、`Management/` 管理思考、`Startup/` 创业方法、`RightView/` 思维模型 |
-| `Thoughts/` | 个人思考与阶段复盘：`人生复盘/` 年度与阶段复盘示范 |
+| `CRM/` | 个人联系人管理：`Contacts/` 51 位虚构联系人档案，`Contacts.base` 原生表格视图 |
+| `Notes/` | 外部输入与热点：`News/` AI 行业日报与中英文热点简报、`Clippings/` 网页剪藏文章、`Inbox/` 零散灵感碎片 |
+| `Knowledge/` | 长期知识与个人思考：`BookNotes/` 读书笔记、`Jobs/` 乔布斯专题、`Management/` 管理思考、`Startup/` 创业方法、`RightView/` 思维模型、`Thoughts/` 心法与阶段复盘 |
 | `LifeOS/` | 日常运作中枢：`Reminders/` 阶段计划与待办任务、`Investment/` 投资原则、`Health/` 健康记录、`English/` 英语学习、`Notes/` 月度便签 |
 | `Software/` | 工具与实践：`macOS/` 本机工具备忘、`Practice/` AI 工作流实践、`Products/` 产品构想 |
 | `Outputs/` | 课程实操成果存放区（报告、PPT 大纲、文章初稿、提案草稿等） |

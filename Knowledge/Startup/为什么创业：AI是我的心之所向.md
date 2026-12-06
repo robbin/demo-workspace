@@ -85,6 +85,6 @@ AI时代刚刚开始，现在只能摸索着前进。但我非常坚定的知道
 - [[Knowledge/Management/怎样以创业者的心态「打工」]]
 - [[Knowledge/Memoirs/robbin的自白：You've-got-to-find-what-you-love]]
 - 
-- [[Thoughts/创业心法]]
+- [[Knowledge/Thoughts/创业心法]]
 - 
 -
