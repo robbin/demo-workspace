@@ -25,6 +25,9 @@ properties:
 views:
   - type: table
     name: 全部联系人
+    groupBy:
+      property: relationship
+      direction: ASC
     order:
       - file.name
       - name
