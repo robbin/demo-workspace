@@ -1,6 +1,6 @@
 ---
 name: save
-description: Use when the user explicitly asks to save the current conversation, such as "保存聊天记录", "保存对话", or "save conversation". Do not use for a generic request to save a file or code change.
+description: 仅当用户明确要求保存当前会话时使用，如“保存聊天记录”“保存对话”或“save conversation”。不用于一般的文件保存或代码改动。
 ---
 
 # Save - 保存聊天记录

@@ -1,6 +1,6 @@
 ---
 name: ingest
-description: Use only when the user explicitly asks to process or distribute Notes content, such as "处理 Notes", "Notes 入库", "笔记分发", or "ingest". Do not use for generic content distribution or publishing.
+description: 仅当用户明确要求处理或分发 Notes 内容时使用，如“处理 Notes”“Notes 入库”“笔记分发”或“ingest”。不用于一般内容分发或对外发布。
 ---
 
 # Ingest - Notes 分发入库
@@ -69,7 +69,7 @@ tags: [关键词1, 关键词2]
 
 ### 交叉引用
 
-仅对强关联的长期知识页建立双向 `[[链接]]`；任何 `Archive/` 目录默认只读，只允许从现行页面单向指向它。客户交付物、原始素材、联系人和 Notes 输入不强制为本次入库补链接。
+仅对强关联的长期知识页建立双向 `[[链接]]`；所有 `Archive/` 目录只读，只允许从现行页面单向指向它。客户交付物、转录稿、原始素材、联系人和 Notes 输入不强制为本次入库补链接。
 
 ### 转交与完成判定
 

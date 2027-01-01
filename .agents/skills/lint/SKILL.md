@@ -1,6 +1,6 @@
 ---
 name: lint
-description: Use when the user explicitly asks for "lint", "知识库健康检查", "Vault 健康检查", or an audit of orphan pages, stale content, broken frontmatter, or missing cross-references. Do not use for a generic request to "检查" something.
+description: 仅当用户明确要求执行“lint”“知识库健康检查”“Vault 健康检查”，或审计孤立页面（orphan pages）、过时内容（stale content）、异常 frontmatter（broken frontmatter）与缺失交叉引用（missing cross-references）时使用。不用于泛化的“检查”请求。
 ---
 
 # Lint - 知识库健康检查
@@ -17,7 +17,7 @@ description: Use when the user explicitly asks for "lint", "知识库健康检�
 
 `/lint all` 包含：根目录 `个人定位与原则.md`、`Knowledge/`、`Software/`、`LifeOS/`、`Writing/`、`Consulting/`、`CRM/` 和 `Notes/`。
 
-永远排除：`.agents/`、`.claude/`、`.obsidian/`、`.git/`、`.stversions/`、`.trash/`、`.scripts/`、`.stfolder/`、`.wrangler/`、`.tmp-*`、`node_modules/`、`Outputs/` 及任何嵌套的同类运行配置目录。
+永远排除：所有以 `.` 开头的隐藏目录与隐藏文件（如 `.agents/`、`.obsidian/`、`.git/`、`.stversions/`、`.trash/`、`.stfolder/`）、`node_modules/`、`Outputs/` 及任何嵌套的同类运行配置目录。
 
 默认不检查：所有 `Archive/` 内容；仅当用户显式指定 Archive 路径时才只读检查。`Notes/News/` 是新闻与热点源，不纳入常规 Notes backlog。
 
@@ -27,7 +27,7 @@ description: Use when the user explicitly asks for "lint", "知识库健康检�
 | --- | --- | --- |
 | `Knowledge/`、`Writing/Framework/`、`Writing/Playbook/` | 交叉引用与概念重复 | 是 |
 | `Consulting/Business/`、`Consulting/Training/` | 方法论、服务材料的关联与时效 | 是 |
-| `Consulting/Customers/`、`Writing/Articles/`、`Writing/Videos/`、`Writing/Topics/` | 项目完整性、语义时效与适用模板；不把原始素材缺少 frontmatter 当错误 | 否 |
+| `Consulting/Customers/`、`Writing/Articles/`、`Writing/Videos/`、`Writing/Topics/` | 项目完整性、语义时效与适用模板；`Writing/Videos/` 按该目录 README 的 workflow 及现有稿件选择完整或轻量模板，不把轻量项目缺 `01` 判错；不把原始素材缺少 frontmatter 当错误 | 否 |
 | `Software/macOS/`、`Software/Practice/` | 软件配置、AI 工具链、开发与产品实践的适用环境、版本和时效 | 否 |
 | `LifeOS/`（含 `LifeOS/Reminders/`、`LifeOS/Notes/`）、`CRM/` | 时效、关键字段与前后矛盾 | 否 |
 | `Notes/Inbox/`、`Notes/Clippings/`、`Notes/Conversation/` | 未处理 backlog（子目录不存在时静默跳过） | 不适用 |
@@ -70,12 +70,12 @@ description: Use when the user explicitly asks for "lint", "知识库健康检�
 对本次范围内的显式文件或内容目录运行只读检测脚本。`/lint all` 先检查根目录 `个人定位与原则.md`，再逐个检查业务目录，不能对 `.` 粗暴递归；其他范围只传入用户指定目标。路径无效或参数不支持时应报错，不能把失败计为检查通过。
 
 ```bash
-uv run --with pyyaml python3 .agents/skills/lint/scripts/frontmatter-check.py 个人定位与原则.md
-uv run --with pyyaml python3 .agents/skills/lint/scripts/frontmatter-check.py [目标文件或目录] [其他目标...]
+uv run .agents/skills/lint/scripts/frontmatter-check.py 个人定位与原则.md
+uv run .agents/skills/lint/scripts/frontmatter-check.py [目标文件或目录] [其他目标...]
 # 默认排除 Archive 与隐藏运行目录；显式检查 Archive 时追加 --include-archive
 ```
 
-（若本机未安装 `uv` 但有 `python3` 与 `pyyaml`，可直接运行 `python3 .agents/skills/lint/scripts/frontmatter-check.py ...`。）
+（脚本头部已声明依赖，`uv run` 会自动准备 `pyyaml`。若本机未安装 `uv` 但有 `python3` 与 `pyyaml`，可直接运行 `python3 .agents/skills/lint/scripts/frontmatter-check.py ...`。）
 
 检测：疑似重复元数据、空块、未闭合块、根类型异常、YAML 解析错误（包括 `key: -`），以及 `tags` 的空值、空列表项和空字符串；缺少 tags 或空列表 `tags: []` 不由结构检查判错，其他字段的合法 null 不报错。tag 字符、类型与纯数字等完整规范仍由第一项检查负责。
 

@@ -1,7 +1,13 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["PyYAML>=6,<7"]
+# ///
 """frontmatter 检查：疑似重复元数据 / 空块 / 未闭合 / 根类型异常 /
 YAML 解析错误（含 key: -）/ tags 空项。其他字段的合法 null 不报错。
 
-用法：uv run --with pyyaml python3 .agents/skills/lint/scripts/frontmatter-check.py 目标文件或目录 [其他目标...] [--include-archive]
+用法：uv run .agents/skills/lint/scripts/frontmatter-check.py 目标文件或目录 [其他目标...] [--include-archive]
+也兼容旧用法：uv run --with pyyaml python3 .agents/skills/lint/scripts/frontmatter-check.py 目标文件或目录 [其他目标...] [--include-archive]
 默认排除隐藏运行目录与 Archive；--include-archive 仅在显式检查 archive 时使用（兼容旧参数 --include-archives）。
 只读，不修改任何文件。退出码：0=无问题，1=有问题，2=参数或路径无效。
 """
