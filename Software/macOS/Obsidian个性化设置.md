@@ -6,12 +6,12 @@ tags: [macOS, 工具]
 
 # Obsidian 个性化设置
 
- workspace 同步方案见：
+建议最小起步配置：
 
 1. 设定保存附件的目录 `assets`
 2. 修改到深色模式
-3. 加载修改过的 CSS
-4. 安装 DataView
+3. 加载简洁阅读 CSS（本仓库已内置 `.obsidian/snippets/yuque-mac-minimal.css`）
+4. 开启核心插件 Bases（Obsidian 1.9+ 原生数据库表格，无需额外安装第三方插件）
 
 ## Web Clipper 图片本地化
 

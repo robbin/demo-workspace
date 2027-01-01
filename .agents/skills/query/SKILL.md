@@ -20,7 +20,7 @@ description: 当用户需要从知识库查询定位原则、企业咨询、AI �
 | 内容创作、观点方法、选题、文章与视频项目 | `Writing/Framework/`、`Writing/Playbook/`、`Writing/Topics/`、`Writing/Articles/`、`Writing/Videos/` |
 | 行业新闻、热点专题与剪藏资料 | `Notes/News/`、`Notes/Clippings/`、`Notes/Inbox/` |
 | 当前任务、待办事项与阶段验收 | `LifeOS/Reminders/tasks.md` 与 `LifeOS/Reminders/plan.md`；不用计划推断任务已完成 |
-| 联系人、人脉、约见 | 转用 `/crm`，不在本 Skill 直接检索联系人 |
+| 联系人、人脉、约见 | 转用 `crm` 技能（Pi Agent 用 `/skill:crm`，其他 Agent 用 `/crm` 或自然语言），不在本 Skill 直接检索联系人 |
 | 无法判断 | 搜索上述内容根目录与 `个人定位与原则.md`；始终排除隐藏配置与 `.stversions/`；默认排除 `Archive/`，用户明确要历史资料时才纳入归档 |
 
 问题跨领域时搜索所有相关路径。

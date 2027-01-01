@@ -12,8 +12,8 @@ updated: 2026-06-14
 ## 配置
 
 ```bash
-git config --global user.name "robbin"
-git config --global user.email "fankai@gmail.com"
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
 git config --global color.ui true
 git config --global core.editor vim
 

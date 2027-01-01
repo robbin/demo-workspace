@@ -11,13 +11,13 @@ description: 仅当用户明确要求执行“lint”“知识库健康检查”
 
 | 用户输入 | 检查范围 |
 | --- | --- |
-| `/lint Knowledge/`、`/lint Consulting/` 等路径 | 只检查指定内容目录 |
-| `/lint all` | 当前 Vault 的全部内容根目录，见下方范围 |
-| `/lint`（无参数） | 先询问要检查哪个目录 |
+| `/skill:lint Knowledge/`（或 `/lint Knowledge/` 等路径） | 只检查指定内容目录 |
+| `/skill:lint all`（或 `/lint all`） | 当前 Vault 的全部内容根目录，见下方范围 |
+| `/skill:lint`（无参数） | 先询问要检查哪个目录 |
 
-`/lint all` 包含：根目录 `个人定位与原则.md`、`Knowledge/`、`Software/`、`LifeOS/`、`Writing/`、`Consulting/`、`CRM/` 和 `Notes/`。
+`lint all` 包含：根目录 `个人定位与原则.md`、`Knowledge/`、`Software/`、`LifeOS/`、`Writing/`、`Consulting/`、`CRM/` 和 `Notes/`。
 
-永远排除：所有以 `.` 开头的隐藏目录与隐藏文件（如 `.agents/`、`.obsidian/`、`.git/`、`.stversions/`、`.trash/`、`.stfolder/`）、`node_modules/`、`Outputs/` 及任何嵌套的同类运行配置目录。
+永远排除：所有以 `.` 开头的隐藏目录与隐藏文件（如 `.agents/`、`.obsidian/`、`.git/`、`.stversions/`、`.trash/`、`.stfolder/`）、`node_modules/`、`Outputs/`、`Templates/` 及任何嵌套的同类运行配置目录。
 
 默认不检查：所有 `Archive/` 内容；仅当用户显式指定 Archive 路径时才只读检查。`Notes/News/` 是新闻与热点源，不纳入常规 Notes backlog。
 
@@ -36,7 +36,7 @@ description: 仅当用户明确要求执行“lint”“知识库健康检查”
 
 ### 1. 文件名与 tag 规范
 
-- 文件名不得含空格；使用连字符 `-`。
+- 文件名不得含空格；常规笔记使用连字符 `-`（`Writing/Videos/` 下按 `Writing/Videos/README.md` 约定的编号下划线稿件如 `00_素材与思路.md` 豁免）。
 - YAML tag 为非空字符串，只含字母（含中文）、数字、`-`、`_`、`/`；不含空格，纯数字加语义前缀（如 `year-2026`）。
 - 对不要求 frontmatter 的原始素材、项目过程稿与发布物料，不把“没有 tag”当错误。
 
@@ -67,7 +67,7 @@ description: 仅当用户明确要求执行“lint”“知识库健康检查”
 
 ### 5. frontmatter 结构
 
-对本次范围内的显式文件或内容目录运行只读检测脚本。`/lint all` 先检查根目录 `个人定位与原则.md`，再逐个检查业务目录，不能对 `.` 粗暴递归；其他范围只传入用户指定目标。路径无效或参数不支持时应报错，不能把失败计为检查通过。
+对本次范围内的显式文件或内容目录运行只读检测脚本。全量检查先检查根目录 `个人定位与原则.md`，再逐个检查业务目录，不能对 `.` 粗暴递归；其他范围只传入用户指定目标。路径无效或参数不支持时应报错，不能把失败计为检查通过。
 
 ```bash
 uv run .agents/skills/lint/scripts/frontmatter-check.py 个人定位与原则.md
