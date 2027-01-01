@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识库地图 · 209 篇笔记的思考地形</title>
+<style>
+  :root{
+    --paper:#FAF6EF; --paper2:#F3EDE3; --ink:#2B2521; --ink2:#6B6058; --ink3:#9C9187;
+    --line:#DED3C4; --accent:#B45309;
+    --sb:344px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  #app{display:flex;height:100vh;flex-direction:column}
+
+  header{
+    flex:0 0 auto;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+    padding:16px 26px 14px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#FFFDF9,rgba(250,246,239,0));
+  }
+  header h1{
+    font-family:"Songti SC","Source Han Serif SC",Georgia,serif;
+    font-size:20px;margin:0;letter-spacing:.5px;font-weight:600;
+  }
+  header h1 span{color:var(--ink3);font-size:13px;font-weight:400;margin-left:8px;letter-spacing:0}
+  .stats{display:flex;gap:16px;margin-left:auto;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+  .stats b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);font-size:13px;font-weight:600}
+  .stats .warn b{color:#B91C1C}
+
+  main{flex:1 1 auto;display:flex;min-height:0}
+  #stage{flex:1 1 auto;position:relative;min-width:0;
+    background:radial-gradient(120% 100% at 50% 45%,#FFFCF7 0%,#F7F1E7 55%,#F1E9DC 100%);}
+  svg{width:100%;height:100%;display:block;cursor:grab}
+  svg.dragging{cursor:grabbing}
+
+  /* ---------- sidebar ---------- */
+  aside{
+    flex:0 0 var(--sb);border-left:1px solid var(--line);background:var(--paper2);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .searchwrap{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  .searchwrap input{
+    width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);
+    background:#FFFDF9;font-size:13px;color:var(--ink);outline:none;font-family:inherit;
+  }
+  .searchwrap input:focus{border-color:#C9A98A;box-shadow:0 0 0 3px rgba(180,83,9,.08)}
+  .hintline{margin-top:7px;font-size:11px;color:var(--ink3);line-height:1.5}
+  .panel{flex:1 1 auto;overflow-y:auto;padding:14px 16px 24px}
+  .panel::-webkit-scrollbar{width:8px}
+  .panel::-webkit-scrollbar-thumb{background:#DCD1C1;border-radius:4px}
+
+  .sec-title{font-size:11px;letter-spacing:1.2px;color:var(--ink3);text-transform:uppercase;margin:0 0 9px;font-weight:600}
+  .card{background:#FFFDF9;border:1px solid var(--line);border-radius:10px;padding:12px 13px;margin-bottom:12px}
+  .card h3{margin:0 0 6px;font-size:14px;line-height:1.45;font-weight:600}
+  .card .path{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--ink3);word-break:break-all;line-height:1.5}
+  .kv{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--ink2)}
+  .kv i{font-style:normal;font-family:ui-monospace,Menlo,monospace;color:var(--ink);font-weight:600}
+  .pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10.5px;line-height:1.5;
+    background:#EFE6D8;color:#7A6A56;margin:2px 3px 0 0}
+  .linklist{margin:10px 0 0;padding:0;list-style:none;font-size:12.5px}
+  .linklist li{padding:4px 0;border-top:1px dashed #E6DDCE;cursor:pointer;color:#4A4038;line-height:1.4}
+  .linklist li:hover{color:var(--accent)}
+  .linklist li em{font-style:normal;color:var(--ink3);font-size:10.5px;font-family:ui-monospace,Menlo,monospace}
+  .mini{font-size:10.5px;color:var(--ink3);margin:6px 0 0}
+
+  .tchip{display:block;width:100%;text-align:left;background:#FFFDF9;border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;color:var(--ink);
+    cursor:pointer;font-family:inherit;line-height:1.45;transition:.15s}
+  .tchip:hover{border-color:#C9A98A;background:#FFF}
+  .tchip.on{background:#2B2521;color:#FBF7F0;border-color:#2B2521}
+  .tchip small{display:block;color:var(--ink3);font-size:10.5px;margin-top:2px;font-family:ui-monospace,Menlo,monospace}
+  .tchip.on small{color:#C9BFAF}
+
+  .resultItem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #E9E0D2;
+    padding:7px 2px;font-size:12.5px;color:#3E3630;cursor:pointer;font-family:inherit;line-height:1.4}
+  .resultItem:hover{color:var(--accent)}
+  .resultItem small{display:block;font-size:10.5px;color:var(--ink3);font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+
+  /* ---------- legend ---------- */
+  footer{
+    flex:0 0 auto;border-top:1px solid var(--line);padding:9px 26px;display:flex;gap:8px;
+    align-items:center;flex-wrap:wrap;background:#FFFDF9;font-size:11.5px;
+  }
+  .lg{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;
+    border:1px solid transparent;cursor:pointer;color:var(--ink2);transition:.15s}
+  .lg:hover{background:#F4EDE1}
+  .lg.on{background:#2B2521;color:#FBF7F0}
+  .lg i{width:8px;height:8px;border-radius:50%;display:block}
+  .lg b{font-family:ui-monospace,Menlo,monospace;font-weight:600;color:var(--ink3)}
+  .lg.on b{color:#C9BFAF}
+  footer .sp{margin-left:auto;color:var(--ink3);font-size:11px}
+
+  /* ---------- svg text ---------- */
+  .secLabel{font-size:13px;font-weight:700;letter-spacing:.6px}
+  .subLabel{font-size:9.6px;fill:#9C9187;letter-spacing:.2px}
+  .coreLabel{font-family:"Songti SC",Georgia,serif;font-weight:600}
+  .node{transition:opacity .18s}
+  .node circle{transition:r .12s, stroke-width .12s}
+
+  #tip{
+    position:fixed;pointer-events:none;z-index:60;opacity:0;transform:translate(-50%,-120%);
+    background:#2B2521;color:#FBF7F0;padding:7px 10px;border-radius:7px;font-size:12px;
+    line-height:1.45;max-width:300px;box-shadow:0 8px 22px rgba(43,37,33,.22);transition:opacity .1s;
+  }
+  #tip b{display:block;font-weight:600;margin-bottom:2px}
+  #tip span{color:#BDB2A5;font-size:10.5px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+  .zoomctl{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:5px}
+  .zoomctl button{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:#FFFDF9;
+    color:var(--ink2);font-size:15px;cursor:pointer;line-height:1}
+  .zoomctl button:hover{background:#fff;color:var(--ink)}
+  .empty{font-size:12px;color:var(--ink3);line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>知识库地图<span>209 篇笔记 · 216 条双链 · 9 个板块</span></h1>
+    <div class="stats">
+      <div>孤立笔记 <b class="warnv">94</b> / 45%</div>
+      <div>被引用节点 <b>87</b></div>
+      <div>平均每篇双链 <b>1.03</b></div>
+      <div>更新 <b>2026-12-08</b></div>
+    </div>
+  </header>
+  <main>
+    <div id="stage">
+      <svg id="map" viewBox="-760 -700 1520 1400" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="zoomctl">
+        <button data-z="in" title="放大">+</button>
+        <button data-z="out" title="缩小">−</button>
+        <button data-z="reset" title="复位">⌾</button>
+      </div>
+    </div>
+    <aside>
+      <div class="searchwrap">
+        <input id="q" type="search" placeholder="搜索标题 / 路径 / 标签…" autocomplete="off">
+        <div class="hintline" id="hint">点圆点看详情 · 悬停高亮关联 · 滚轮缩放</div>
+      </div>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </main>
+  <footer id="legend"></footer>
+</div>
+<div id="tip"></div>
+
+<script>
+const DATA = {"sectors": [{"id": "core", "name": "定位与原则", "color": "#B45309", "desc": "业务矩阵、阶段重点、做事与表达原则", "subs": ["根目录"]}, {"id": "method", "name": "AI 方法论与工作流", "color": "#0F766E", "desc": "观点内核 + 把方法跑成流程", "subs": ["方法论主线", "AI工作流实践"]}, {"id": "consult", "name": "企业 AI 咨询", "color": "#9F1239", "desc": "服务边界、客户需求、脱敏案例", "subs": ["服务边界", "客户与案例", "培训大纲"]}, {"id": "content", "name": "内容生产", "color": "#4338CA", "desc": "文章、视频、选题池、创作规范", "subs": ["文章项目", "视频项目", "选题池", "创作规范"]}, {"id": "knowledge", "name": "长期知识", "color": "#6D28D9", "desc": "读书笔记、乔布斯、管理、创业心法", "subs": ["创业与心法", "管理思考", "乔布斯专题", "读书笔记"]}, {"id": "crm", "name": "人脉资产", "color": "#0369A1", "desc": "51 位联系人档案", "subs": ["联系人档案"]}, {"id": "lifeos", "name": "个人运作", "color": "#15803D", "desc": "计划待办、投资、健康、月度便签", "subs": ["计划与待办", "投资研究", "健康管理", "月度便签"]}, {"id": "input", "name": "外部输入", "color": "#A16207", "desc": "日报、热点简报、剪藏、灵感碎片", "subs": ["AI日报", "行业周报", "中文选题", "英文选题", "网页剪藏", "灵感碎片"]}, {"id": "tool", "name": "工具与系统", "color": "#475569", "desc": "macOS 工具与知识系统备忘", "subs": ["本机工具"]}, {"id": "nav", "name": "库说明", "color": "#78716C", "desc": "目录约定与协作规则", "subs": ["根目录", "目录说明", "README.md", "视频项目"]}], "nodes": [{"i": 0, "t": "AGENTS", "p": "AGENTS.md", "s": "nav", "u": "根目录", "k": 3.2, "a": 0, "b": 1, "tg": []}, {"i": 1, "t": "丁伟强", "p": "CRM/Contacts/丁伟强.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 5, "b": 2, "tg": ["想拜访", "房产", "AI", "创业", "商务"]}, {"i": 2, "t": "任晓蕾", "p": "CRM/Contacts/任晓蕾.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 3, "b": 3, "tg": ["咨询", "AI", "战略"]}, {"i": 3, "t": "何欣然", "p": "CRM/Contacts/何欣然.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 3, "b": 3, "tg": ["想拜访", "内容创作", "B站", "AI", "视频"]}, {"i": 4, "t": "傅磊", "p": "CRM/Contacts/傅磊.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 1, "tg": ["农业", "AI", "创业"]}, {"i": 5, "t": "冯雅琴", "p": "CRM/Contacts/冯雅琴.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 3, "b": 3, "tg": ["生物科技", "AI", "医药"]}, {"i": 6, "t": "刘子轩", "p": "CRM/Contacts/刘子轩.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 3, "b": 3, "tg": ["播客", "内容创作", "科技"]}, {"i": 7, "t": "叶心怡", "p": "CRM/Contacts/叶心怡.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 2, "b": 2, "tg": ["时尚", "AI", "创业", "设计"]}, {"i": 8, "t": "吴晓燕", "p": "CRM/Contacts/吴晓燕.md", "s": "crm", "u": "联系人档案", "k": 0.9, "a": 7, "b": 3, "tg": ["想拜访", "教育", "AI", "创业", "知识付费"]}, {"i": 9, "t": "周雅文", "p": "CRM/Contacts/周雅文.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 7, "b": 4, "tg": ["想拜访", "媒体", "内容", "科技"]}, {"i": 10, "t": "唐雨薇", "p": "CRM/Contacts/唐雨薇.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["健康", "科技", "创业", "正念"]}, {"i": 11, "t": "姚鹏飞", "p": "CRM/Contacts/姚鹏飞.md", "s": "crm", "u": "联系人档案", "k": 0.5, "a": 0, "b": 0, "tg": ["物流", "AI", "技术"]}, {"i": 12, "t": "孙明哲", "p": "CRM/Contacts/孙明哲.md", "s": "crm", "u": "联系人档案", "k": 0.9, "a": 6, "b": 4, "tg": ["想拜访", "技术", "云计算", "架构"]}, {"i": 13, "t": "季明辉", "p": "CRM/Contacts/季明辉.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 2, "tg": ["供应链", "AI", "创业", "商务"]}, {"i": 14, "t": "宋志鹏", "p": "CRM/Contacts/宋志鹏.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 4, "b": 4, "tg": ["SaaS", "创业", "效率工具"]}, {"i": 15, "t": "张思涵", "p": "CRM/Contacts/张思涵.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 3, "b": 3, "tg": ["想拜访", "品牌", "营销", "商务"]}, {"i": 16, "t": "徐天成", "p": "CRM/Contacts/徐天成.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 4, "b": 3, "tg": ["AI", "NLP", "大模型", "技术"]}, {"i": 17, "t": "方晓彤", "p": "CRM/Contacts/方晓彤.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 2, "tg": ["设计", "UX", "AI"]}, {"i": 18, "t": "曹雪梅", "p": "CRM/Contacts/曹雪梅.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["政务", "AI", "ToG"]}, {"i": 19, "t": "朱明月", "p": "CRM/Contacts/朱明月.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 2, "tg": ["电商", "运营", "AI"]}, {"i": 20, "t": "李思远", "p": "CRM/Contacts/李思远.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 7, "b": 4, "tg": ["AI", "创业", "技术"]}, {"i": 21, "t": "杨博文", "p": "CRM/Contacts/杨博文.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 2, "b": 2, "tg": ["机器人", "AI", "硬件", "技术"]}, {"i": 22, "t": "林浩宇", "p": "CRM/Contacts/林浩宇.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 5, "b": 4, "tg": ["技术", "开发者工具", "AI"]}, {"i": 23, "t": "梁子豪", "p": "CRM/Contacts/梁子豪.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 2, "b": 2, "tg": ["Web3", "投资", "区块链"]}, {"i": 24, "t": "江浩然", "p": "CRM/Contacts/江浩然.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 2, "b": 2, "tg": ["内容创作", "写作", "AI"]}, {"i": 25, "t": "沈乐瑶", "p": "CRM/Contacts/沈乐瑶.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["翻译", "AI", "产品"]}, {"i": 26, "t": "潘家辉", "p": "CRM/Contacts/潘家辉.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 1, "b": 1, "tg": ["AI", "开发者关系", "OpenAI"]}, {"i": 27, "t": "王启明", "p": "CRM/Contacts/王启明.md", "s": "crm", "u": "联系人档案", "k": 1.0, "a": 5, "b": 6, "tg": ["投资", "AI", "创业"]}, {"i": 28, "t": "田雨晴", "p": "CRM/Contacts/田雨晴.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["社交", "AI", "产品"]}, {"i": 29, "t": "程子健", "p": "CRM/Contacts/程子健.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["安全", "AI", "技术"]}, {"i": 30, "t": "罗振华", "p": "CRM/Contacts/罗振华.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 1, "tg": ["投资", "AI", "创业"]}, {"i": 31, "t": "苏婉容", "p": "CRM/Contacts/苏婉容.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 2, "tg": ["医疗", "AI", "产品"]}, {"i": 32, "t": "范晓东", "p": "CRM/Contacts/范晓东.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 2, "tg": ["教育", "商业", "学术"]}, {"i": 33, "t": "蔡文博", "p": "CRM/Contacts/蔡文博.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 2, "b": 2, "tg": ["游戏", "AI", "技术"]}, {"i": 34, "t": "薛磊", "p": "CRM/Contacts/薛磊.md", "s": "crm", "u": "联系人档案", "k": 0.5, "a": 0, "b": 0, "tg": ["建筑", "AI", "技术"]}, {"i": 35, "t": "许瑞霖", "p": "CRM/Contacts/许瑞霖.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 4, "b": 3, "tg": ["创业", "社区", "活动"]}, {"i": 36, "t": "谢芳菲", "p": "CRM/Contacts/谢芳菲.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["HR", "AI", "产品"]}, {"i": 37, "t": "贺婉清", "p": "CRM/Contacts/贺婉清.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 2, "b": 2, "tg": ["艺术", "AI", "AIGC", "创业"]}, {"i": 38, "t": "赵雨桐", "p": "CRM/Contacts/赵雨桐.md", "s": "crm", "u": "联系人档案", "k": 0.9, "a": 6, "b": 6, "tg": ["内容创作", "YouTube", "AI"]}, {"i": 39, "t": "邓晓晨", "p": "CRM/Contacts/邓晓晨.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["数据", "AI", "技术"]}, {"i": 40, "t": "邹婷婷", "p": "CRM/Contacts/邹婷婷.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 1, "tg": ["出海", "AI", "国际化"]}, {"i": 41, "t": "郑凯文", "p": "CRM/Contacts/郑凯文.md", "s": "crm", "u": "联系人档案", "k": 0.9, "a": 6, "b": 5, "tg": ["AIGC", "创业", "内容创作"]}, {"i": 42, "t": "钱佳怡", "p": "CRM/Contacts/钱佳怡.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 2, "b": 2, "tg": ["法律", "AI", "创业"]}, {"i": 43, "t": "陆海峰", "p": "CRM/Contacts/陆海峰.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 1, "tg": ["自动驾驶", "AI", "汽车"]}, {"i": 44, "t": "陈嘉琪", "p": "CRM/Contacts/陈嘉琪.md", "s": "crm", "u": "联系人档案", "k": 0.8, "a": 7, "b": 6, "tg": ["设计", "品牌", "内容创作"]}, {"i": 45, "t": "陈志远", "p": "CRM/Contacts/陈志远.md", "s": "crm", "u": "联系人档案", "k": 0.9, "a": 2, "b": 1, "tg": ["AI", "教育", "创业", "自适应学习", "融资"]}, {"i": 46, "t": "韩志刚", "p": "CRM/Contacts/韩志刚.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 2, "b": 2, "tg": ["跨境电商", "AI", "出海"]}, {"i": 47, "t": "马文静", "p": "CRM/Contacts/马文静.md", "s": "crm", "u": "联系人档案", "k": 0.7, "a": 2, "b": 2, "tg": ["金融", "AI", "产品"]}, {"i": 48, "t": "高远航", "p": "CRM/Contacts/高远航.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 0, "b": 0, "tg": ["航天", "AI", "硬科技"]}, {"i": 49, "t": "魏子涵", "p": "CRM/Contacts/魏子涵.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 1, "tg": ["零售", "AI", "产品"]}, {"i": 50, "t": "黄俊杰", "p": "CRM/Contacts/黄俊杰.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 2, "b": 3, "tg": ["教育", "AI", "商务"]}, {"i": 51, "t": "龚瑞祥", "p": "CRM/Contacts/龚瑞祥.md", "s": "crm", "u": "联系人档案", "k": 0.6, "a": 1, "b": 1, "tg": ["音乐", "AI", "创业"]}, {"i": 52, "t": "CRM目录说明", "p": "CRM/README.md", "s": "nav", "u": "目录说明", "k": 0.9, "a": 0, "b": 2, "tg": ["CRM", "联系人"]}, {"i": 53, "t": "企业AI咨询服务与交付边界", "p": "Consulting/Business/企业AI咨询服务与交付边界.md", "s": "consult", "u": "服务边界", "k": 1.0, "a": 1, "b": 0, "tg": ["咨询", "服务说明", "交付边界"]}, {"i": 54, "t": "星河科技-AI培训与流程改造需求", "p": "Consulting/Customers/星河科技-AI培训与流程改造需求.md", "s": "consult", "u": "客户与案例", "k": 1.8, "a": 1, "b": 4, "tg": ["咨询", "客户需求", "企业AI", "提案素材"]}, {"i": 55, "t": "案例-住智科技内容与市场团队AI工作流", "p": "Consulting/Customers/案例-住智科技内容与市场团队AI工作流.md", "s": "consult", "u": "客户与案例", "k": 0.9, "a": 0, "b": 1, "tg": ["咨询案例", "内容提效", "AI工作流", "脱敏"]}, {"i": 56, "t": "案例-华东制造企业AI客服与知识库落地", "p": "Consulting/Customers/案例-华东制造企业AI客服与知识库落地.md", "s": "consult", "u": "客户与案例", "k": 1.3, "a": 3, "b": 0, "tg": ["咨询案例", "制造业", "AI知识库", "脱敏"]}, {"i": 57, "t": "培训大纲-AI智能体如何重塑个人与团队工作流", "p": "Consulting/Training/2026-11-AI智能体工作流分享大纲.md", "s": "consult", "u": "培训大纲", "k": 1.2, "a": 0, "b": 2, "tg": ["培训", "PPT素材", "演示大纲", "AI智能体"]}, {"i": 58, "t": "「专注力」读书笔记", "p": "Knowledge/BookNotes/「专注力」读书笔记.md", "s": "knowledge", "u": "读书笔记", "k": 3.5, "a": 2, "b": 2, "tg": ["读书笔记"]}, {"i": 59, "t": "「如何调节自我情绪」读书笔记", "p": "Knowledge/BookNotes/「如何调节自我情绪」读书笔记.md", "s": "knowledge", "u": "读书笔记", "k": 1.1, "a": 0, "b": 1, "tg": ["读书笔记"]}, {"i": 60, "t": "「深度工作」读书笔记", "p": "Knowledge/BookNotes/「深度工作」读书笔记.md", "s": "knowledge", "u": "读书笔记", "k": 5.4, "a": 2, "b": 2, "tg": ["读书笔记"]}, {"i": 61, "t": "「穷爸爸富爸爸」读书笔记", "p": "Knowledge/BookNotes/「穷爸爸富爸爸」读书笔记.md", "s": "knowledge", "u": "读书笔记", "k": 1.0, "a": 0, "b": 1, "tg": ["读书笔记"]}, {"i": 62, "t": "「终身成长」读书笔记", "p": "Knowledge/BookNotes/「终身成长」读书笔记.md", "s": "knowledge", "u": "读书笔记", "k": 1.9, "a": 2, "b": 2, "tg": ["读书笔记"]}, {"i": 63, "t": "「能力陷阱」读书笔记", "p": "Knowledge/BookNotes/「能力陷阱」读书笔记.md", "s": "knowledge", "u": "读书笔记", "k": 3.5, "a": 2, "b": 2, "tg": ["读书笔记"]}, {"i": 64, "t": "「高效能人士的七个习惯」读书笔记", "p": "Knowledge/BookNotes/「高效能人士的七个习惯」读书笔记.md", "s": "knowledge", "u": "读书笔记", "k": 4.5, "a": 4, "b": 4, "tg": ["读书笔记"]}, {"i": 65, "t": "Think Different", "p": "Knowledge/Jobs/Think-Different.md", "s": "knowledge", "u": "乔布斯专题", "k": 1.4, "a": 4, "b": 5, "tg": ["乔布斯", "人物研读"]}, {"i": 66, "t": "乔布斯的管理课", "p": "Knowledge/Jobs/乔布斯的管理课.md", "s": "knowledge", "u": "乔布斯专题", "k": 3.3, "a": 4, "b": 5, "tg": ["乔布斯", "人物研读"]}, {"i": 67, "t": "乔布斯的魔力演讲读后感", "p": "Knowledge/Jobs/乔布斯的魔力演讲读后感.md", "s": "knowledge", "u": "乔布斯专题", "k": 1.0, "a": 4, "b": 5, "tg": ["乔布斯", "人物研读"]}, {"i": 68, "t": "揭秘乔布斯发布会成功秘诀：如何做到疯狂而伟大", "p": "Knowledge/Jobs/揭秘乔布斯发布会成功秘诀：如何做到疯狂而伟大.md", "s": "knowledge", "u": "乔布斯专题", "k": 4.8, "a": 4, "b": 5, "tg": ["乔布斯", "人物研读"]}, {"i": 69, "t": "读乔布斯传", "p": "Knowledge/Jobs/读乔布斯传.md", "s": "knowledge", "u": "乔布斯专题", "k": 3.6, "a": 4, "b": 5, "tg": ["乔布斯", "人物研读"]}, {"i": 70, "t": "OKR思考", "p": "Knowledge/Management/OKR思考.md", "s": "knowledge", "u": "管理思考", "k": 0.7, "a": 0, "b": 0, "tg": ["管理"]}, {"i": 71, "t": "为什么公司大了摸鱼的人就多了", "p": "Knowledge/Management/为什么公司大了摸鱼的人就多了.md", "s": "knowledge", "u": "管理思考", "k": 4.7, "a": 0, "b": 0, "tg": ["管理"]}, {"i": 72, "t": "优秀的技术领袖必须具备什么特质", "p": "Knowledge/Management/优秀的技术领袖必须具备什么特质.md", "s": "knowledge", "u": "管理思考", "k": 3.7, "a": 2, "b": 3, "tg": ["管理"]}, {"i": 73, "t": "初创团队股权分配那点事", "p": "Knowledge/Management/初创团队股权分配那点事.md", "s": "knowledge", "u": "管理思考", "k": 7.8, "a": 0, "b": 1, "tg": ["管理"]}, {"i": 74, "t": "坦诚的力量", "p": "Knowledge/Management/坦诚的力量.md", "s": "knowledge", "u": "管理思考", "k": 10.2, "a": 2, "b": 2, "tg": ["管理"]}, {"i": 75, "t": "大公司体制内创新的困境", "p": "Knowledge/Management/大公司体制内创新的困境.md", "s": "knowledge", "u": "管理思考", "k": 16.5, "a": 0, "b": 0, "tg": ["管理"]}, {"i": 76, "t": "大龄程序员怎样渡过中年危机？", "p": "Knowledge/Management/大龄程序员怎样渡过中年危机？.md", "s": "knowledge", "u": "管理思考", "k": 6.2, "a": 2, "b": 2, "tg": ["管理"]}, {"i": 77, "t": "如何做一个合格的领导", "p": "Knowledge/Management/如何做一个合格的领导.md", "s": "knowledge", "u": "管理思考", "k": 1.6, "a": 0, "b": 0, "tg": ["管理"]}, {"i": 78, "t": "一人事业冷启动的四个关键动作", "p": "Knowledge/Startup/一人事业冷启动的四个关键动作.md", "s": "knowledge", "u": "创业与心法", "k": 0.6, "a": 0, "b": 1, "tg": ["创业", "一人事业", "商业模式"]}, {"i": 79, "t": "为什么创业：AI是我的心之所向", "p": "Knowledge/Startup/为什么创业：AI是我的心之所向.md", "s": "knowledge", "u": "创业与心法", "k": 7.0, "a": 0, "b": 1, "tg": ["创业", "心法"]}, {"i": 80, "t": "你想成为这个时代的极客还是码农呢", "p": "Knowledge/Startup/你想成为这个时代的极客还是码农呢.md", "s": "knowledge", "u": "创业与心法", "k": 6.7, "a": 1, "b": 0, "tg": ["创业", "心法"]}, {"i": 81, "t": "你的头1000名用户怎么来？从笨的事情做起！", "p": "Knowledge/Startup/你的头1000名用户怎么来？从笨的事情做起！.md", "s": "knowledge", "u": "创业与心法", "k": 22.6, "a": 1, "b": 2, "tg": ["创业", "心法"]}, {"i": 82, "t": "创业心法", "p": "Knowledge/Startup/创业心法.md", "s": "knowledge", "u": "创业与心法", "k": 4.9, "a": 3, "b": 0, "tg": ["创业", "心法", "执行力", "底层原则"]}, {"i": 83, "t": "思考互联网的底层逻辑", "p": "Knowledge/Startup/思考互联网的底层逻辑.md", "s": "knowledge", "u": "创业与心法", "k": 3.7, "a": 1, "b": 2, "tg": ["创业", "心法"]}, {"i": 84, "t": "注意力与时间安排", "p": "Knowledge/Startup/注意力与时间安排.md", "s": "knowledge", "u": "创业与心法", "k": 3.3, "a": 1, "b": 1, "tg": ["注意力", "时间管理", "生产力"]}, {"i": 85, "t": "范凯做产品的经验和感悟", "p": "Knowledge/Startup/范凯做产品的经验和感悟.md", "s": "knowledge", "u": "创业与心法", "k": 3.5, "a": 8, "b": 0, "tg": ["创业", "心法"]}, {"i": 86, "t": "行动心法", "p": "Knowledge/Startup/行动心法.md", "s": "knowledge", "u": "创业与心法", "k": 5.6, "a": 1, "b": 1, "tg": ["行动", "执行", "心态", "拖延", "内驱力"]}, {"i": 87, "t": "读Made in America（《山姆•沃尔顿传记》）", "p": "Knowledge/Startup/读山姆•沃尔顿传记：平凡人如何把一件小事做成大事.md", "s": "knowledge", "u": "创业与心法", "k": 6.7, "a": 0, "b": 1, "tg": ["创业", "心法"]}, {"i": 88, "t": "一周力量与核心训练计划", "p": "LifeOS/Health/一周力量与核心训练计划.md", "s": "lifeos", "u": "健康管理", "k": 5.1, "a": 0, "b": 0, "tg": ["健身", "力量训练", "核心训练", "减脂"]}, {"i": 89, "t": "保持身体健康的原则", "p": "LifeOS/Health/保持身体健康的原则.md", "s": "lifeos", "u": "健康管理", "k": 0.9, "a": 0, "b": 0, "tg": []}, {"i": 90, "t": "健康蔬菜简单做法", "p": "LifeOS/Health/健康蔬菜简单做法.md", "s": "lifeos", "u": "健康管理", "k": 2.0, "a": 0, "b": 2, "tg": ["健康饮食", "蔬菜", "减脂"]}, {"i": 91, "t": "鸡胸肉健康做法与7天食谱", "p": "LifeOS/Health/鸡胸肉健康做法与7天食谱.md", "s": "lifeos", "u": "健康管理", "k": 2.6, "a": 2, "b": 0, "tg": ["健康饮食", "鸡胸肉", "减脂"]}, {"i": 92, "t": "交易纪律与风控", "p": "LifeOS/Investment/交易纪律与风控.md", "s": "lifeos", "u": "投资研究", "k": 3.6, "a": 0, "b": 0, "tg": ["投资"]}, {"i": 93, "t": "仓位管理体系", "p": "LifeOS/Investment/仓位管理体系.md", "s": "lifeos", "u": "投资研究", "k": 2.9, "a": 0, "b": 0, "tg": ["投资"]}, {"i": 94, "t": "公司分析方法论", "p": "LifeOS/Investment/公司分析方法论.md", "s": "lifeos", "u": "投资研究", "k": 3.2, "a": 0, "b": 0, "tg": ["投资"]}, {"i": 95, "t": "商业周期框架", "p": "LifeOS/Investment/商业周期框架.md", "s": "lifeos", "u": "投资研究", "k": 2.7, "a": 0, "b": 0, "tg": ["投资"]}, {"i": 96, "t": "流动性统治论", "p": "LifeOS/Investment/流动性统治论.md", "s": "lifeos", "u": "投资研究", "k": 5.0, "a": 0, "b": 0, "tg": ["投资"]}, {"i": 97, "t": "软件公司估值的40法则：Rule of 40", "p": "LifeOS/Investment/软件公司估值的40法则：Rule-of-40.md", "s": "lifeos", "u": "投资研究", "k": 11.2, "a": 0, "b": 0, "tg": ["投资"]}, {"i": 98, "t": "黄金和美元", "p": "LifeOS/Investment/黄金和美元.md", "s": "lifeos", "u": "投资研究", "k": 3.7, "a": 0, "b": 0, "tg": ["投资"]}, {"i": 99, "t": "2026-09-月度便签", "p": "LifeOS/Notes/2026-09-月度便签.md", "s": "lifeos", "u": "月度便签", "k": 1.0, "a": 0, "b": 1, "tg": ["便签", "月度记录"]}, {"i": 100, "t": "2026-10-月度便签", "p": "LifeOS/Notes/2026-10-月度便签.md", "s": "lifeos", "u": "月度便签", "k": 1.0, "a": 0, "b": 1, "tg": ["便签", "月度记录"]}, {"i": 101, "t": "2026-11-月度便签", "p": "LifeOS/Notes/2026-11-月度便签.md", "s": "lifeos", "u": "月度便签", "k": 1.1, "a": 0, "b": 3, "tg": ["便签", "月度记录"]}, {"i": 102, "t": "2026-12-月度便签", "p": "LifeOS/Notes/2026-12-月度便签.md", "s": "lifeos", "u": "月度便签", "k": 1.0, "a": 0, "b": 0, "tg": ["便签", "月度记录"]}, {"i": 103, "t": "2026-Q4阶段计划", "p": "LifeOS/Reminders/plan.md", "s": "lifeos", "u": "计划与待办", "k": 0.6, "a": 0, "b": 0, "tg": ["计划", "Q4", "目标"]}, {"i": 104, "t": "待办与约见清单", "p": "LifeOS/Reminders/tasks.md", "s": "lifeos", "u": "计划与待办", "k": 0.8, "a": 0, "b": 5, "tg": ["待办", "Reminder", "约见"]}, {"i": 105, "t": "2026-11-个人知识管理从标签到AI检索的演进", "p": "Notes/Clippings/2026-11-个人知识管理从标签到AI检索的演进.md", "s": "input", "u": "网页剪藏", "k": 1.0, "a": 0, "b": 0, "tg": ["剪藏", "知识管理", "Obsidian", "LLM-Wiki"]}, {"i": 106, "t": "2026-11-企业引入AI-Agent的常见误区", "p": "Notes/Clippings/2026-11-企业引入AI-Agent的常见误区.md", "s": "input", "u": "网页剪藏", "k": 1.2, "a": 0, "b": 1, "tg": ["剪藏", "企业AI", "Agent", "落地误区"]}, {"i": 107, "t": "2026-12-为什么纯文本Markdown是最抗淘汰的个人资产格式", "p": "Notes/Clippings/2026-12-为什么纯文本Markdown是最抗淘汰的个人资产格式.md", "s": "input", "u": "网页剪藏", "k": 0.8, "a": 0, "b": 0, "tg": ["剪藏", "Markdown", "数据主权", "Obsidian"]}, {"i": 108, "t": "2026-12-03-课程设计灵感碎片", "p": "Notes/Inbox/2026-12-03-课程设计灵感碎片.md", "s": "input", "u": "灵感碎片", "k": 0.5, "a": 0, "b": 0, "tg": ["灵感", "课程设计"]}, {"i": 109, "t": "2026-12-04-和朋友聊AI落地的几点摘录", "p": "Notes/Inbox/2026-12-04-和朋友聊AI落地的几点摘录.md", "s": "input", "u": "灵感碎片", "k": 0.6, "a": 0, "b": 1, "tg": ["灵感", "企业AI", "对话摘录"]}, {"i": 110, "t": "2026-11-14-AI工具生态观察-Bot与Agent分水岭", "p": "Notes/News/2026-11-14-AI工具生态观察-Bot与Agent分水岭.md", "s": "input", "u": "行业周报", "k": 1.0, "a": 0, "b": 1, "tg": ["AI新闻", "专题观察", "Bot", "Agent"]}, {"i": 111, "t": "2026-11-21-AI行业热点周报", "p": "Notes/News/2026-11-21-AI行业热点周报.md", "s": "input", "u": "行业周报", "k": 1.1, "a": 0, "b": 0, "tg": ["AI新闻", "周报", "多模态", "演示稿"]}, {"i": 112, "t": "2026-11-28-AI行业热点周报", "p": "Notes/News/2026-11-28-AI行业热点周报.md", "s": "input", "u": "行业周报", "k": 1.5, "a": 0, "b": 1, "tg": ["AI新闻", "周报", "行业观察"]}, {"i": 113, "t": "2026-10-07-X中文热点选题简报", "p": "Notes/News/Chinese-Topics/2026-10-07-X中文热点选题简报.md", "s": "input", "u": "中文选题", "k": 39.5, "a": 0, "b": 0, "tg": ["x-cn-topic-brief", "ai", "tech"]}, {"i": 114, "t": "2026-10-09-X中文热点选题简报", "p": "Notes/News/Chinese-Topics/2026-10-09-X中文热点选题简报.md", "s": "input", "u": "中文选题", "k": 29.3, "a": 0, "b": 0, "tg": ["x-cn-topic-brief", "ai", "tech"]}, {"i": 115, "t": "2026-10-13-X中文热点选题简报", "p": "Notes/News/Chinese-Topics/2026-10-13-X中文热点选题简报.md", "s": "input", "u": "中文选题", "k": 26.6, "a": 0, "b": 0, "tg": ["x-cn-topic-brief", "ai", "tech"]}, {"i": 116, "t": "2026-10-17-X中文热点选题简报", "p": "Notes/News/Chinese-Topics/2026-10-17-X中文热点选题简报.md", "s": "input", "u": "中文选题", "k": 36.0, "a": 0, "b": 0, "tg": ["x-cn-topic-brief", "ai", "tech"]}, {"i": 117, "t": "2026-10-07-X日报", "p": "Notes/News/Daily/2026-10-07-X日报.md", "s": "input", "u": "AI日报", "k": 15.7, "a": 1, "b": 0, "tg": ["x-daily", "ai"]}, {"i": 118, "t": "2026-10-08-X日报", "p": "Notes/News/Daily/2026-10-08-X日报.md", "s": "input", "u": "AI日报", "k": 15.0, "a": 1, "b": 1, "tg": ["x-daily", "ai"]}, {"i": 119, "t": "2026-10-09-X日报", "p": "Notes/News/Daily/2026-10-09-X日报.md", "s": "input", "u": "AI日报", "k": 25.2, "a": 1, "b": 1, "tg": ["x-daily", "ai"]}, {"i": 120, "t": "2026-10-10-X日报", "p": "Notes/News/Daily/2026-10-10-X日报.md", "s": "input", "u": "AI日报", "k": 32.2, "a": 0, "b": 1, "tg": ["x-daily", "ai"]}, {"i": 121, "t": "2026-10-16-X日报", "p": "Notes/News/Daily/2026-10-16-X日报.md", "s": "input", "u": "AI日报", "k": 34.7, "a": 0, "b": 0, "tg": ["x-daily", "ai"]}, {"i": 122, "t": "2026-12-02-AI新闻日报", "p": "Notes/News/Daily/2026-12-02-AI新闻日报.md", "s": "input", "u": "AI日报", "k": 1.2, "a": 0, "b": 1, "tg": ["AI新闻", "日报", "LLM-Wiki", "个人知识库"]}, {"i": 123, "t": "2026-12-05-AI新闻日报", "p": "Notes/News/Daily/2026-12-05-AI新闻日报.md", "s": "input", "u": "AI日报", "k": 1.5, "a": 0, "b": 1, "tg": ["AI新闻", "日报", "Agent", "本地工作流"]}, {"i": 124, "t": "2026-10-11-X英文热点选题简报", "p": "Notes/News/English-Topics/2026-10-11-X英文热点选题简报.md", "s": "input", "u": "英文选题", "k": 26.2, "a": 0, "b": 0, "tg": ["x-en-topic-brief", "ai", "tech"]}, {"i": 125, "t": "2026-10-12-X英文热点选题简报", "p": "Notes/News/English-Topics/2026-10-12-X英文热点选题简报.md", "s": "input", "u": "英文选题", "k": 30.9, "a": 0, "b": 0, "tg": ["x-en-topic-brief", "ai", "tech"]}, {"i": 126, "t": "2026-10-14-X英文热点选题简报", "p": "Notes/News/English-Topics/2026-10-14-X英文热点选题简报.md", "s": "input", "u": "英文选题", "k": 25.4, "a": 0, "b": 0, "tg": ["x-en-topic-brief", "ai", "tech"]}, {"i": 127, "t": "2026-10-16-X英文热点选题简报", "p": "Notes/News/English-Topics/2026-10-16-X英文热点选题简报.md", "s": "input", "u": "英文选题", "k": 34.4, "a": 0, "b": 0, "tg": ["x-en-topic-brief", "ai", "tech"]}, {"i": 128, "t": "Outputs成果目录说明", "p": "Outputs/README.md", "s": "nav", "u": "README.md", "k": 0.4, "a": 0, "b": 0, "tg": ["输出", "成果"]}, {"i": 129, "t": "AI 个人知识库示范工作区（Demo Workspace）", "p": "README.md", "s": "nav", "u": "根目录", "k": 2.9, "a": 0, "b": 0, "tg": []}, {"i": 130, "t": "Agent与Bot的本质区别", "p": "Software/Practice/Agent与Bot的本质区别.md", "s": "method", "u": "AI工作流实践", "k": 5.9, "a": 1, "b": 0, "tg": ["agent", "bot", "工作流", "认知框架"]}, {"i": 131, "t": "Agent自动排版与双平台草稿上传实战", "p": "Software/Practice/Agent自动排版与双平台草稿上传实战.md", "s": "method", "u": "AI工作流实践", "k": 14.7, "a": 0, "b": 3, "tg": ["AI-Agent", "OPC", "营销运营", "内容工作流", "微信公众号"]}, {"i": 132, "t": "DESIGN.md：给 AI 看的设计规范", "p": "Software/Practice/DESIGN.md设计系统实践.md", "s": "method", "u": "AI工作流实践", "k": 2.6, "a": 0, "b": 0, "tg": ["前端设计", "AI编码", "Google-Stitch"]}, {"i": 133, "t": "如何写好一个可复用的Skill", "p": "Software/Practice/如何写好一个可复用的Skill.md", "s": "method", "u": "AI工作流实践", "k": 0.8, "a": 1, "b": 0, "tg": ["AI工作流", "Skill", "最佳实践"]}, {"i": 134, "t": "我的SEO经验", "p": "Software/Practice/我的SEO经验.md", "s": "method", "u": "AI工作流实践", "k": 1.6, "a": 1, "b": 0, "tg": ["AI工作流", "工程实践"]}, {"i": 135, "t": "海外产品获客渠道与市场取舍", "p": "Software/Practice/海外产品获客渠道与市场取舍.md", "s": "method", "u": "AI工作流实践", "k": 2.6, "a": 0, "b": 1, "tg": ["产品实践", "海外市场", "获客", "产品取舍"]}, {"i": 136, "t": "AI Coding CLI 多行输入与外部编辑器快捷键", "p": "Software/macOS/AI-Coding-CLI外部编辑器快捷键.md", "s": "tool", "u": "本机工具", "k": 0.9, "a": 0, "b": 0, "tg": ["claude-code", "codex", "openclaw", "keyboard-shortcut"]}, {"i": 137, "t": "Git用法", "p": "Software/macOS/Git用法.md", "s": "tool", "u": "本机工具", "k": 9.6, "a": 0, "b": 0, "tg": ["git", "dev-tool"]}, {"i": 138, "t": "NPM使用方法", "p": "Software/macOS/NPM使用方法.md", "s": "tool", "u": "本机工具", "k": 1.3, "a": 0, "b": 0, "tg": ["macOS", "工具"]}, {"i": 139, "t": "Obsidian与Pi-Agent最小起步备忘", "p": "Software/macOS/Obsidian与Pi-Agent最小起步备忘.md", "s": "tool", "u": "本机工具", "k": 0.7, "a": 0, "b": 0, "tg": ["软件", "Obsidian", "Pi-Agent", "macOS"]}, {"i": 140, "t": "Obsidian 个性化设置", "p": "Software/macOS/Obsidian个性化设置.md", "s": "tool", "u": "本机工具", "k": 1.0, "a": 0, "b": 0, "tg": ["macOS", "工具"]}, {"i": 141, "t": "PIP 用法", "p": "Software/macOS/PIP用法.md", "s": "tool", "u": "本机工具", "k": 1.4, "a": 0, "b": 0, "tg": ["macOS", "工具"]}, {"i": 142, "t": "Qwen-Image-2.1-Mac本地安装与生图指南", "p": "Software/macOS/Qwen-Image-2.1-Mac本地安装与生图指南.md", "s": "tool", "u": "本机工具", "k": 23.3, "a": 0, "b": 0, "tg": ["AI", "本地生图", "Qwen-Image", "MLX", "MFLUX"]}, {"i": 143, "t": "Tmux 入门指南", "p": "Software/macOS/Tmux.md", "s": "tool", "u": "本机工具", "k": 5.8, "a": 0, "b": 0, "tg": ["tools", "terminal", "tmux"]}, {"i": 144, "t": "iTerm2 shortcuts", "p": "Software/macOS/iTerm2-shortcuts.md", "s": "tool", "u": "本机工具", "k": 1.0, "a": 0, "b": 0, "tg": ["macOS", "工具"]}, {"i": 145, "t": "AI编程的两个核心技能 · 素材", "p": "Writing/Articles/2026-10-10-AI编程的两个核心技能/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 8.2, "a": 0, "b": 0, "tg": []}, {"i": 146, "t": "AI编程的两个核心技能", "p": "Writing/Articles/2026-10-10-AI编程的两个核心技能/01-文章.md", "s": "content", "u": "文章项目", "k": 2.4, "a": 0, "b": 0, "tg": []}, {"i": 147, "t": "AI编程的两个核心技能 · 物料", "p": "Writing/Articles/2026-10-10-AI编程的两个核心技能/02-发布物料.md", "s": "content", "u": "文章项目", "k": 5.7, "a": 0, "b": 0, "tg": []}, {"i": 148, "t": "减重七周 · 素材", "p": "Writing/Articles/2026-10-10-减重七周/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 6.5, "a": 0, "b": 0, "tg": []}, {"i": 149, "t": "减重七周", "p": "Writing/Articles/2026-10-10-减重七周/01-文章.md", "s": "content", "u": "文章项目", "k": 2.6, "a": 0, "b": 0, "tg": []}, {"i": 150, "t": "减重七周 · 物料", "p": "Writing/Articles/2026-10-10-减重七周/02-发布物料.md", "s": "content", "u": "文章项目", "k": 3.9, "a": 0, "b": 0, "tg": []}, {"i": 151, "t": "软件订阅账单 · 素材", "p": "Writing/Articles/2026-10-13-软件订阅账单/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 5.3, "a": 0, "b": 0, "tg": []}, {"i": 152, "t": "软件订阅账单", "p": "Writing/Articles/2026-10-13-软件订阅账单/01-文章.md", "s": "content", "u": "文章项目", "k": 3.2, "a": 0, "b": 0, "tg": []}, {"i": 153, "t": "软件订阅账单 · 物料", "p": "Writing/Articles/2026-10-13-软件订阅账单/02-发布物料.md", "s": "content", "u": "文章项目", "k": 4.3, "a": 0, "b": 0, "tg": []}, {"i": 154, "t": "我每天看的三个内容平台 · 素材", "p": "Writing/Articles/2026-10-14-我每天看的三个内容平台/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 10.3, "a": 1, "b": 0, "tg": []}, {"i": 155, "t": "我每天看的三个内容平台", "p": "Writing/Articles/2026-10-14-我每天看的三个内容平台/01-文章.md", "s": "content", "u": "文章项目", "k": 4.3, "a": 0, "b": 0, "tg": []}, {"i": 156, "t": "我每天看的三个内容平台 · 物料", "p": "Writing/Articles/2026-10-14-我每天看的三个内容平台/02-发布物料.md", "s": "content", "u": "文章项目", "k": 5.4, "a": 1, "b": 0, "tg": []}, {"i": 157, "t": "AI时代的个人IP与信任 · 素材", "p": "Writing/Articles/2026-10-15-AI时代的个人IP与信任/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 41.7, "a": 1, "b": 0, "tg": []}, {"i": 158, "t": "AI时代的个人IP与信任", "p": "Writing/Articles/2026-10-15-AI时代的个人IP与信任/01-文章.md", "s": "content", "u": "文章项目", "k": 18.4, "a": 3, "b": 0, "tg": []}, {"i": 159, "t": "AI时代的个人IP与信任 · 物料", "p": "Writing/Articles/2026-10-15-AI时代的个人IP与信任/02-发布物料.md", "s": "content", "u": "文章项目", "k": 6.8, "a": 1, "b": 0, "tg": []}, {"i": 160, "t": "AI时代重新爱上写作 · 素材", "p": "Writing/Articles/2026-10-24-AI时代重新爱上写作/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 20.4, "a": 0, "b": 0, "tg": []}, {"i": 161, "t": "AI时代重新爱上写作", "p": "Writing/Articles/2026-10-24-AI时代重新爱上写作/01-文章.md", "s": "content", "u": "文章项目", "k": 7.2, "a": 0, "b": 0, "tg": []}, {"i": 162, "t": "AI时代重新爱上写作 · 物料", "p": "Writing/Articles/2026-10-24-AI时代重新爱上写作/02-发布物料.md", "s": "content", "u": "文章项目", "k": 7.5, "a": 0, "b": 0, "tg": []}, {"i": 163, "t": "夺回你的注意力 · 素材", "p": "Writing/Articles/2026-10-30-夺回你的注意力/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 10.8, "a": 0, "b": 0, "tg": []}, {"i": 164, "t": "夺回你的注意力", "p": "Writing/Articles/2026-10-30-夺回你的注意力/01-文章.md", "s": "content", "u": "文章项目", "k": 7.4, "a": 0, "b": 0, "tg": []}, {"i": 165, "t": "夺回你的注意力 · 物料", "p": "Writing/Articles/2026-10-30-夺回你的注意力/02-发布物料.md", "s": "content", "u": "文章项目", "k": 11.5, "a": 0, "b": 0, "tg": []}, {"i": 166, "t": "AI行业周报-W46 · 素材", "p": "Writing/Articles/2026-11-14-AI行业周报-W46/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 100.3, "a": 0, "b": 0, "tg": ["article", "weekly", "nvidia", "黄仁勋"]}, {"i": 167, "t": "AI行业周报-W46", "p": "Writing/Articles/2026-11-14-AI行业周报-W46/01-文章.md", "s": "content", "u": "文章项目", "k": 11.5, "a": 0, "b": 0, "tg": []}, {"i": 168, "t": "AI行业周报-W46 · 物料", "p": "Writing/Articles/2026-11-14-AI行业周报-W46/02-发布物料.md", "s": "content", "u": "文章项目", "k": 12.4, "a": 0, "b": 0, "tg": []}, {"i": 169, "t": "Bot与Agent的区别与选择 · 素材", "p": "Writing/Articles/2026-11-16-Bot与Agent的区别与选择/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 31.3, "a": 0, "b": 0, "tg": []}, {"i": 170, "t": "Bot与Agent的区别与选择", "p": "Writing/Articles/2026-11-16-Bot与Agent的区别与选择/01-文章.md", "s": "content", "u": "文章项目", "k": 11.0, "a": 2, "b": 0, "tg": []}, {"i": 171, "t": "Bot与Agent的区别与选择 · 物料", "p": "Writing/Articles/2026-11-16-Bot与Agent的区别与选择/02-发布物料.md", "s": "content", "u": "文章项目", "k": 5.0, "a": 0, "b": 0, "tg": []}, {"i": 172, "t": "给公司装工具还是配员工 · 素材", "p": "Writing/Articles/2026-11-17-给公司装工具还是配员工/00-口述与素材.md", "s": "content", "u": "文章项目", "k": 6.0, "a": 0, "b": 0, "tg": []}, {"i": 173, "t": "给公司装工具还是配员工", "p": "Writing/Articles/2026-11-17-给公司装工具还是配员工/01-文章.md", "s": "content", "u": "文章项目", "k": 6.9, "a": 2, "b": 0, "tg": []}, {"i": 174, "t": "给公司装工具还是配员工 · 物料", "p": "Writing/Articles/2026-11-17-给公司装工具还是配员工/02-发布物料.md", "s": "content", "u": "文章项目", "k": 6.1, "a": 0, "b": 0, "tg": []}, {"i": 175, "t": "AI时代方法论", "p": "Writing/Framework/AI时代方法论.md", "s": "method", "u": "方法论主线", "k": 3.8, "a": 0, "b": 0, "tg": ["ai", "methodology", "personal-strategy", "member-content"]}, {"i": 176, "t": "AI编程方法论-给非程序员", "p": "Writing/Framework/AI编程方法论-给非程序员.md", "s": "method", "u": "方法论主线", "k": 6.1, "a": 0, "b": 0, "tg": []}, {"i": 177, "t": "付费课程的核心价值是系统化组织知识", "p": "Writing/Framework/付费课程的核心价值是系统化组织知识.md", "s": "method", "u": "方法论主线", "k": 4.2, "a": 0, "b": 0, "tg": ["付费课程", "会员内容", "内容定位", "系统化学习"]}, {"i": 178, "t": "独立开发者方法论", "p": "Writing/Framework/独立开发者方法论.md", "s": "method", "u": "方法论主线", "k": 12.1, "a": 0, "b": 0, "tg": ["独立开发", "saas", "方法论"]}, {"i": 179, "t": "B-roll编排指导", "p": "Writing/Playbook/B-roll编排指导.md", "s": "content", "u": "创作规范", "k": 4.1, "a": 2, "b": 1, "tg": ["b-roll", "screen-recording", "video-editing"]}, {"i": 180, "t": "内容创作风格规范", "p": "Writing/Playbook/内容创作风格规范.md", "s": "content", "u": "创作规范", "k": 1.1, "a": 1, "b": 0, "tg": ["创作规范", "风格", "内容创作"]}, {"i": 181, "t": "去AI味提示词", "p": "Writing/Playbook/去AI味提示词.md", "s": "content", "u": "创作规范", "k": 2.9, "a": 0, "b": 0, "tg": []}, {"i": 182, "t": "长视频创作手册", "p": "Writing/Playbook/长视频创作手册.md", "s": "content", "u": "创作规范", "k": 8.7, "a": 2, "b": 4, "tg": ["youtube", "long-video", "topic-selection", "scriptwriting", "playbook"]}, {"i": 183, "t": "\"一个AI写，一个AI审：怎样改善真实稿件？\"", "p": "Writing/Topics/Inbox/2026-09-07-创作编辑部-多Agent创作工作流.md", "s": "content", "u": "选题池", "k": 2.7, "a": 0, "b": 1, "tg": []}, {"i": 184, "t": "\"给自己配几个真正有用的AI助手\"", "p": "Writing/Topics/Inbox/2026-09-07-办公分析部-多Agent办公工作流.md", "s": "content", "u": "选题池", "k": 2.7, "a": 0, "b": 1, "tg": []}, {"i": 185, "t": "\"AI能替你剪视频吗？拿自己的原片试一次\"", "p": "Writing/Topics/Inbox/2026-09-09-AI能替你剪视频吗.md", "s": "content", "u": "选题池", "k": 3.0, "a": 0, "b": 0, "tg": []}, {"i": 186, "t": "\"AI一人公司：先验证生意，不是先增加Agent\"", "p": "Writing/Topics/Inbox/2026-09-30-AI一人公司先验证生意.md", "s": "content", "u": "选题池", "k": 2.1, "a": 0, "b": 0, "tg": []}, {"i": 187, "t": "\"为什么AI做的网站总有AI味？用一个页面做对照\"", "p": "Writing/Topics/Inbox/2026-09-30-AI设计如何摆脱AI味.md", "s": "content", "u": "选题池", "k": 2.3, "a": 0, "b": 0, "tg": []}, {"i": 188, "t": "\"Obsidian＋AI：从存资料到真正完成任务\"", "p": "Writing/Topics/Inbox/2026-09-30-Obsidian与AI知识系统进阶.md", "s": "content", "u": "选题池", "k": 2.4, "a": 0, "b": 0, "tg": []}, {"i": 189, "t": "\"一个Skill怎样才算好用？从写说明到可靠交付\"", "p": "Writing/Topics/Inbox/2026-09-30-Skill从写说明到稳定交付.md", "s": "content", "u": "选题池", "k": 2.5, "a": 1, "b": 1, "tg": []}, {"i": 190, "t": "\"给一家46人事务所做AI改造，真正难在哪里？\"", "p": "Writing/Topics/Inbox/2026-09-30-会计事务所AI改造案例拆解.md", "s": "content", "u": "选题池", "k": 2.1, "a": 0, "b": 0, "tg": []}, {"i": 191, "t": "\"普通人到底需不需要本地AI？先别急着买设备\"", "p": "Writing/Topics/Inbox/2026-09-30-普通人如何选择本地AI.md", "s": "content", "u": "选题池", "k": 2.6, "a": 0, "b": 0, "tg": []}, {"i": 192, "t": "比提示词更重要的AI使用习惯", "p": "Writing/Topics/Inbox/2026-09-30-比提示词更重要的AI使用习惯.md", "s": "content", "u": "选题池", "k": 2.3, "a": 1, "b": 1, "tg": []}, {"i": 193, "t": "\"自动化为什么老在烧额度？不是每一步都需要大模型\"", "p": "Writing/Topics/Inbox/2026-09-30-自动化不是每一步都需要大模型.md", "s": "content", "u": "选题池", "k": 2.3, "a": 1, "b": 1, "tg": []}, {"i": 194, "t": "\"天天追AI新闻，为什么仍然没有把AI用好？\"", "p": "Writing/Topics/Inbox/2026-09-30-追AI新闻为什么没有用好AI.md", "s": "content", "u": "选题池", "k": 2.1, "a": 1, "b": 1, "tg": []}, {"i": 195, "t": "Pi-Agent入门实操 · 素材与思路", "p": "Writing/Videos/2026-32-Pi-Agent入门实操/00_素材与思路.md", "s": "content", "u": "视频项目", "k": 19.6, "a": 0, "b": 0, "tg": []}, {"i": 196, "t": "Pi-Agent入门实操 · 内容大纲", "p": "Writing/Videos/2026-32-Pi-Agent入门实操/01_内容大纲.md", "s": "content", "u": "视频项目", "k": 9.0, "a": 2, "b": 0, "tg": []}, {"i": 197, "t": "Pi-Agent入门实操 · 长视频剪辑稿", "p": "Writing/Videos/2026-32-Pi-Agent入门实操/02_长视频剪辑稿.md", "s": "content", "u": "视频项目", "k": 29.9, "a": 0, "b": 0, "tg": []}, {"i": 198, "t": "Pi-Agent入门实操 · 长视频口播稿", "p": "Writing/Videos/2026-32-Pi-Agent入门实操/02_长视频口播稿.md", "s": "content", "u": "视频项目", "k": 19.5, "a": 0, "b": 0, "tg": []}, {"i": 199, "t": "Pi-Agent入门实操 · 长视频提词稿", "p": "Writing/Videos/2026-32-Pi-Agent入门实操/03_长视频提词稿.md", "s": "content", "u": "视频项目", "k": 14.1, "a": 0, "b": 0, "tg": []}, {"i": 200, "t": "Pi-Agent入门实操 · 标题封面推荐语", "p": "Writing/Videos/2026-32-Pi-Agent入门实操/04_标题封面推荐语.md", "s": "content", "u": "视频项目", "k": 7.2, "a": 0, "b": 0, "tg": []}, {"i": 201, "t": "Pi-Agent入门实操 · 长文章", "p": "Writing/Videos/2026-32-Pi-Agent入门实操/05_长文章.md", "s": "content", "u": "视频项目", "k": 13.4, "a": 0, "b": 0, "tg": ["Pi-Agent", "AI-Agent", "AI教程", "零基础入门", "不写代码"]}, {"i": 202, "t": "AI时代的个人IP与信任 · 素材与思路", "p": "Writing/Videos/2026-34-AI时代的个人IP与信任/00_素材与思路.md", "s": "content", "u": "视频项目", "k": 11.4, "a": 0, "b": 4, "tg": []}, {"i": 203, "t": "AI时代的个人IP与信任 · 剪辑稿", "p": "Writing/Videos/2026-34-AI时代的个人IP与信任/02_剪辑稿.md", "s": "content", "u": "视频项目", "k": 21.8, "a": 0, "b": 0, "tg": []}, {"i": 204, "t": "AI时代的个人IP与信任 · 口播稿", "p": "Writing/Videos/2026-34-AI时代的个人IP与信任/02_口播稿.md", "s": "content", "u": "视频项目", "k": 17.7, "a": 0, "b": 0, "tg": []}, {"i": 205, "t": "AI时代的个人IP与信任 · 提词稿", "p": "Writing/Videos/2026-34-AI时代的个人IP与信任/03_提词稿.md", "s": "content", "u": "视频项目", "k": 17.7, "a": 0, "b": 0, "tg": []}, {"i": 206, "t": "AI时代的个人IP与信任 · 标题封面推荐语", "p": "Writing/Videos/2026-34-AI时代的个人IP与信任/04_标题封面推荐语.md", "s": "content", "u": "视频项目", "k": 4.6, "a": 0, "b": 0, "tg": []}, {"i": 207, "t": "视频创作项目", "p": "Writing/Videos/README.md", "s": "nav", "u": "视频项目", "k": 1.2, "a": 0, "b": 2, "tg": ["视频", "内容创作"]}, {"i": 208, "t": "个人定位与原则", "p": "个人定位与原则.md", "s": "core", "u": "根目录", "k": 2.2, "a": 5, "b": 0, "tg": ["个人定位", "原则", "战略"]}], "edges": [[0, 208], [1, 15], [1, 15], [2, 9], [2, 32], [2, 9], [3, 38], [3, 6], [3, 4], [4, 3], [5, 16], [5, 31], [5, 16], [6, 38], [6, 3], [6, 24], [7, 44], [7, 37], [8, 50], [8, 41], [8, 45], [9, 12], [9, 27], [9, 50], [9, 2], [12, 22], [12, 9], [12, 21], [12, 33], [13, 35], [13, 35], [14, 41], [14, 22], [14, 19], [14, 22], [15, 44], [15, 1], [15, 44], [16, 20], [16, 5], [16, 26], [17, 44], [17, 44], [19, 14], [19, 14], [20, 27], [20, 38], [20, 16], [20, 42], [21, 12], [21, 43], [22, 44], [22, 12], [22, 14], [22, 33], [23, 27], [23, 40], [24, 6], [24, 38], [26, 16], [27, 20], [27, 9], [27, 23], [27, 30], [27, 35], [27, 20], [30, 27], [31, 5], [31, 5], [32, 2], [32, 2], [33, 12], [33, 22], [35, 41], [35, 27], [35, 13], [37, 41], [37, 7], [38, 20], [38, 44], [38, 3], [38, 6], [38, 24], [38, 20], [40, 23], [41, 8], [41, 35], [41, 14], [41, 37], [41, 51], [42, 20], [42, 47], [43, 21], [44, 38], [44, 22], [44, 7], [44, 15], [44, 17], [44, 38], [45, 8], [46, 47], [46, 49], [47, 42], [47, 46], [49, 46], [50, 9], [50, 8], [50, 9], [51, 41], [52, 8], [52, 1], [54, 12], [54, 173], [54, 56], [54, 53], [55, 1], [57, 170], [57, 56], [58, 60], [58, 64], [59, 208], [60, 58], [60, 64], [61, 82], [62, 63], [62, 76], [63, 62], [63, 76], [64, 60], [64, 58], [64, 72], [64, 74], [65, 66], [65, 67], [65, 68], [65, 69], [65, 85], [66, 65], [66, 67], [66, 68], [66, 69], [66, 85], [67, 65], [67, 66], [67, 68], [67, 69], [67, 85], [68, 65], [68, 66], [68, 67], [68, 69], [68, 85], [69, 65], [69, 66], [69, 67], [69, 68], [69, 85], [72, 64], [72, 74], [72, 80], [73, 85], [74, 64], [74, 72], [76, 62], [76, 63], [78, 208], [79, 82], [81, 85], [81, 83], [83, 81], [83, 85], [84, 86], [86, 84], [87, 82], [90, 91], [90, 91], [99, 41], [100, 8], [101, 1], [101, 45], [101, 8], [104, 54], [104, 9], [104, 20], [104, 8], [104, 1], [106, 56], [109, 12], [110, 170], [112, 158], [118, 117], [119, 118], [120, 119], [122, 133], [123, 173], [131, 154], [131, 156], [131, 130], [135, 134], [179, 182], [182, 208], [182, 180], [182, 208], [182, 179], [183, 196], [184, 196], [189, 193], [192, 194], [193, 189], [194, 192], [202, 158], [202, 158], [202, 157], [202, 159], [207, 182], [207, 179]], "threads": [{"name": "① 专注与注意力", "nodes": [60, 58, 84, 164, 86, 85]}, {"name": "② 试错飞轮 / 最小闭环", "nodes": [175, 82, 78, 178, 103]}, {"name": "③ 给公司「配员工」而非「装工具」", "nodes": [130, 170, 173, 106, 56, 53]}, {"name": "④ AI 味 vs 个人口吻", "nodes": [181, 180, 161, 55, 208]}, {"name": "⑤ 纯文本知识库本身是资产", "nodes": [107, 105, 133, 139, 195]}, {"name": "⑥ 一人公司 / 独立开发者", "nodes": [178, 78, 158, 135, 81]}, {"name": "⑦ 表达、演讲与管理", "nodes": [68, 67, 66, 74, 72]}]};
+const SEC = Object.fromEntries(DATA.sectors.map(s => [s.id, s]));
+const N = DATA.nodes, E = DATA.edges;
+
+/* ---------- 布局 ---------- */
+const TAU = Math.PI * 2;
+const CX = 0, CY = 0;
+const RING0 = 214, RING_STEP = 30, RING_MAX = 470, ARC = 20;
+const GAP = 0.018;                       // 板块间缝隙(弧度)
+
+const coreId = N.find(n => n.s === 'core').i;
+const ringSecs = DATA.sectors.filter(s => s.id !== 'core');
+
+const counts = {};
+ringSecs.forEach(s => counts[s.id] = N.filter(n => n.s === s.id).length);
+const totalW = ringSecs.reduce((a, s) => a + Math.max(counts[s.id], 3), 0);
+const usable = TAU - GAP * ringSecs.length;
+
+let a = -Math.PI / 2 - 0.02;             // 从正上方开始
+const layout = [];                        // {node, x, y}
+const secAngles = {};                     // {a0,a1,mid}
+
+ringSecs.forEach(s => {
+  const w = Math.max(counts[s.id], 3) / totalW * usable;
+  const a0 = a, a1 = a + w;
+  a = a1 + GAP;
+  secAngles[s.id] = {a0, a1, mid: (a0 + a1) / 2, span: w};
+
+  const subs = s.subs.map(u => ({u, list: N.filter(n => n.s === s.id && n.u === u)}));
+  const totalN = subs.reduce((x, y) => x + y.list.length, 0) || 1;
+  let sp = a0;
+  subs.forEach(sb => {
+    const sspan = w * sb.list.length / totalN;
+    const s0 = sp, s1 = sp + sspan;
+    sp = s1;
+    // 极坐标格点填充
+    let queue = sb.list.slice();
+    let ri = 0;
+    while (queue.length && RING0 + ri * RING_STEP <= RING_MAX) {
+      const r = RING0 + ri * RING_STEP;
+      const width = Math.max(sspan * r, ARC);
+      const slots = Math.max(1, Math.floor(width / ARC));
+      const step = sspan / slots;
+      for (let j = 0; j < slots && queue.length; j++) {
+        const ang = s0 + step * (j + 0.5);
+        const nd = queue.shift();
+        layout.push({nd, x: CX + Math.cos(ang) * r, y: CY + Math.sin(ang) * r, ang, r});
+      }
+      ri++;
+    }
+    // 溢出兜底
+    while (queue.length) {
+      const ang = (s0 + s1) / 2;
+      layout.push({nd: queue.shift(), x: CX + Math.cos(ang) * RING_MAX, y: CY + Math.sin(ang) * RING_MAX, ang, r: RING_MAX});
+    }
+  });
+});
+
+const pos = {};
+layout.forEach(p => pos[p.nd.i] = p);
+pos[coreId] = {x: 0, y: 0, ang: 0, r: 0};
+
+// 实际用到的最大半径 → 决定外弧与画布
+let maxUsed = 0;
+layout.forEach(p => maxUsed = Math.max(maxUsed, p.r));
+const R_OUT = maxUsed + 26;          // 板块外弧
+const R_LAB = R_OUT + 46;            // 板块标签
+const VIEW = R_LAB + 52;             // 画布半径
+
+/* ---------- 半径 ---------- */
+const isIsland = n => n.a === 0 && n.b === 0;
+const radiusOf = n => 4.1 + Math.min(4.4, n.a * 0.95 + n.b * 0.32) + Math.min(1.3, n.k / 42);
+
+/* ---------- 绘制 ---------- */
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+const gRoot = document.createElementNS(NS, 'g'); svg.appendChild(gRoot);
+const gSector = document.createElementNS(NS, 'g'); gRoot.appendChild(gSector);
+const gGuides = document.createElementNS(NS, 'g'); gRoot.appendChild(gGuides);
+const gEdges = document.createElementNS(NS, 'g'); gRoot.appendChild(gEdges);
+const gThread = document.createElementNS(NS, 'g'); gRoot.appendChild(gThread);
+const gNodes = document.createElementNS(NS, 'g'); gRoot.appendChild(gNodes);
+const gLabels = document.createElementNS(NS, 'g'); gRoot.appendChild(gLabels);
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || gRoot).appendChild(e);
+  return e;
+}
+function pt(r, ang) { return [Math.cos(ang) * r, Math.sin(ang) * r]; }
+
+/* 板块扇形 */
+ringSecs.forEach(s => {
+  const {a0, a1} = secAngles[s.id];
+  const rIn = 92, rOut = R_OUT;
+  const p = [
+    `M ${pt(rIn, a0).join(' ')}`,
+    `L ${pt(rOut, a0).join(' ')}`,
+    `A ${rOut} ${rOut} 0 0 1 ${pt(rOut, a1).join(' ')}`,
+    `L ${pt(rIn, a1).join(' ')}`,
+    `A ${rIn} ${rIn} 0 0 0 ${pt(rIn, a0).join(' ')}`, 'Z'
+  ].join(' ');
+  const path = el('path', {d: p, fill: s.color, 'fill-opacity': .045, stroke: s.color,
+    'stroke-opacity': .13, 'stroke-width': 1}, gSector);
+  path.dataset.sec = s.id;
+  // 板块外沿弧线强调
+  el('path', {
+    d: `M ${pt(rOut, a0).join(' ')} A ${rOut} ${rOut} 0 0 1 ${pt(rOut, a1).join(' ')}`,
+    fill: 'none', stroke: s.color, 'stroke-opacity': .3, 'stroke-width': 2.4, 'stroke-linecap': 'round'
+  }, gSector);
+});
+
+/* 同心圆参考线 */
+const guides = [RING0];
+for (let r = RING0 + RING_STEP; r <= maxUsed + 1; r += RING_STEP) guides.push(r);
+guides.forEach(r => el('circle', {cx: 0, cy: 0, r, fill: 'none', stroke: '#C9BAA6',
+  'stroke-opacity': .26, 'stroke-width': .8, 'stroke-dasharray': '1 7'}, gGuides));
+
+/* 板块标签 */
+const sectorLabelEls = {};
+ringSecs.forEach(s => {
+  const {mid, span} = secAngles[s.id];
+  const narrow = span * R_LAB < 82;
+  const [lx, ly] = pt(narrow ? R_LAB + 38 : R_LAB, mid);
+  let deg = mid * 180 / Math.PI;
+  if (deg > 90 || deg < -90) deg += 180;
+  const t = el('text', {x: lx, y: ly, class: 'secLabel', fill: s.color, 'text-anchor': 'middle',
+    'dominant-baseline': 'middle', transform: `rotate(${deg} ${lx} ${ly})`}, gLabels);
+  t.textContent = s.name;
+  t.dataset.sec = s.id;
+  t.style.cursor = 'pointer';
+  t.style.pointerEvents = 'auto';
+  const cnt = el('text', {x: lx, y: ly + 13, class: 'subLabel', 'text-anchor': 'middle',
+    transform: `rotate(${deg} ${lx} ${ly})`}, gLabels);
+  cnt.textContent = counts[s.id] + ' 篇';
+  sectorLabelEls[s.id] = [t, cnt];
+});
+
+/* 子类标签（放在节点环内缘） */
+ringSecs.forEach(s => {
+  const subs = s.subs.map(u => ({u, list: N.filter(n => n.s === s.id && n.u === u)}));
+  const totalN = subs.reduce((x, y) => x + y.list.length, 0) || 1;
+  const {a0, span} = secAngles[s.id];
+  let sp = a0;
+  subs.forEach(sb => {
+    const sspan = span * sb.list.length / totalN;
+    const mid = sp + sspan / 2; sp += sspan;
+    if (sspan * 190 < 46) return;
+    const [x, y] = pt(190, mid);
+    const t = el('text', {x, y, class: 'subLabel', 'text-anchor': 'middle', 'dominant-baseline': 'middle'}, gLabels);
+    t.textContent = sb.u;
+  });
+});
+
+/* 核心节点 */
+const coreNode = N.find(n => n.i === coreId);
+const coreG = el('g', {class: 'coreg'}, gNodes);
+el('circle', {cx: 0, cy: 0, r: 58, fill: SEC.core.color, 'fill-opacity': .08,
+  stroke: SEC.core.color, 'stroke-opacity': .45, 'stroke-width': 1.4}, coreG);
+el('circle', {cx: 0, cy: 0, r: 40, fill: '#FFFDF9', stroke: SEC.core.color, 'stroke-opacity': .8, 'stroke-width': 1.6}, coreG);
+const coreT1 = el('text', {x: 0, y: -6, class: 'coreLabel', fill: SEC.core.color, 'text-anchor': 'middle', 'font-size': 15}, coreG);
+coreT1.textContent = '个人定位';
+const coreT2 = el('text', {x: 0, y: 14, class: 'coreLabel', fill: SEC.core.color, 'text-anchor': 'middle', 'font-size': 15}, coreG);
+coreT2.textContent = '与原则';
+const coreT3 = el('text', {x: 0, y: 76, class: 'subLabel', 'text-anchor': 'middle', 'font-size': 10.5}, coreG);
+coreT3.textContent = '底座 · 全库判断的出发点';
+coreG.style.cursor = 'pointer';
+coreG.dataset.id = coreId;
+
+/* 节点 */
+const nodeEls = {};
+N.forEach(n => {
+  const p = pos[n.i]; if (!p) return;
+  const c = SEC[n.s].color;
+  const r = radiusOf(n);
+  const g = el('g', {class: 'node'}, gNodes);
+  g.dataset.id = n.i;
+  const circle = el('circle', {
+    cx: p.x, cy: p.y, r,
+    fill: isIsland(n) ? '#FFFDF9' : c,
+    'fill-opacity': isIsland(n) ? .95 : .8,
+    stroke: isIsland(n) ? c : '#FBF7F0',
+    'stroke-opacity': isIsland(n) ? .55 : 1,
+    'stroke-width': isIsland(n) ? 1.2 : 1.4
+  }, g);
+  el('circle', {cx: p.x, cy: p.y, r: r + 5, fill: 'transparent'}, g); // 扩大命中区
+  g.style.cursor = 'pointer';
+  nodeEls[n.i] = {g, circle, n, p};
+});
+
+/* 连线 */
+const edgeEls = [];
+const edgeByNode = {};
+E.forEach(([s, t]) => {
+  const A = pos[s], B = pos[t];
+  if (!A || !B) return;
+  if (sectorHidden(SEC[N[s].s]) || sectorHidden(SEC[N[t].s])) return;
+  const dx = B.x - A.x, dy = B.y - A.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const bow = .13;                                   // 沿法线外弓，避免短边绕回圆心
+  const cx = (A.x + B.x) / 2 - dy / len * len * bow * .5;
+  const cy = (A.y + B.y) / 2 + dx / len * len * bow * .5;
+  const path = el('path', {
+    d: `M ${A.x} ${A.y} Q ${cx} ${cy} ${B.x} ${B.y}`,
+    fill: 'none', stroke: '#8A7A68', 'stroke-opacity': .17, 'stroke-width': .9
+  }, gEdges);
+  edgeEls.push({path, s, t});
+  (edgeByNode[s] = edgeByNode[s] || []).push(path);
+  (edgeByNode[t] = edgeByNode[t] || []).push(path);
+});
+
+function sectorHidden() { return false; }
+
+/* ---------- 交互 ---------- */
+const tip = document.getElementById('tip');
+const panel = document.getElementById('panel');
+const q = document.getElementById('q');
+const hint = document.getElementById('hint');
+let selected = null, filterSec = null, activeThread = null, matched = null;
+
+function basePanel() {
+  if (activeThread !== null) { renderThread(); return; }
+  const islands = N.filter(isIsland).length;
+  panel.innerHTML = `
+    <div class="sec-title">怎么读这张图</div>
+    <div class="card">
+      <h3>由内向外 = 由底座到产出</h3>
+      <div class="mini">
+        中心是<a style="color:#B45309">个人定位与原则</a>，外圈按板块排布。圆点越大＝被引用越多；
+        <b>空心浅色点</b>是没有被任何笔记链接的孤岛（${islands} 篇）。
+      </div>
+      <div class="kv">
+        <span>实心 <i>${N.length - islands}</i> 已入网</span>
+        <span>空心 <i>${islands}</i> 孤岛</span>
+      </div>
+    </div>
+    <div class="sec-title">被引用最多的笔记</div>
+    <div class="card" style="padding:6px 13px 8px">
+      <ul class="linklist" style="margin-top:4px">
+        ${[...N].sort((a, b) => b.a - a.a || b.b - a.b).slice(0, 6)
+          .map(n => `<li data-id="${n.i}">${n.t} <em>入链 ${n.a}</em></li>`).join('')}
+      </ul>
+    </div>
+    <div class="sec-title">七条暗线（点开看贯穿路径）</div>
+    <div id="threads"></div>
+    <div class="mini">暗线是跨板块的思考主线，目录结构里看不出来，但写文章和做提案时最顺手的取材路径在这里。</div>`;
+  panel.querySelectorAll('.linklist li[data-id]').forEach(x => {
+    x.onclick = () => { show(+x.dataset.id); };
+  });
+  const box = panel.querySelector('#threads');
+  DATA.threads.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'tchip'; b.dataset.i = i;
+    b.innerHTML = `${t.name}<small>${t.nodes.length} 个节点 · 跨 ${
+      new Set(t.nodes.map(id => N[id].s)).size} 个板块</small>`;
+    b.onclick = () => toggleThread(i);
+    box.appendChild(b);
+  });
+}
+
+function toggleThread(i) {
+  activeThread = activeThread === i ? null : i;
+  panel.querySelectorAll('.tchip').forEach(b => b.classList.toggle('on', +b.dataset.i === activeThread));
+  if (activeThread === null) { clearThread(); return; }
+  drawThread(DATA.threads[i]);
+}
+
+function clearThread() {
+  gThread.innerHTML = '';
+  N.forEach(n => nodeEls[n.i].g.style.opacity = 1);
+  edgeEls.forEach(e => e.path.setAttribute('stroke-opacity', .17));
+}
+
+function drawThread(t) {
+  gThread.innerHTML = '';
+  const set = new Set(t.nodes);
+  N.forEach(n => nodeEls[n.i].g.style.opacity = set.has(n.i) ? 1 : .13);
+  edgeEls.forEach(e => e.path.setAttribute('stroke-opacity', .04));
+  const pts = t.nodes.map(id => pos[id]);
+  let d = pts.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ');
+  el('path', {d, fill: 'none', stroke: '#B45309', 'stroke-opacity': .55, 'stroke-width': 1.8,
+    'stroke-dasharray': '5 6', 'stroke-linecap': 'round'}, gThread);
+  t.nodes.forEach((id, i) => {
+    const p = pos[id];
+    const g = el('g', {}, gThread);
+    el('circle', {cx: p.x, cy: p.y, r: 11, fill: '#B45309'}, g);
+    const tx = el('text', {x: p.x, y: p.y + 3.6, 'text-anchor': 'middle', 'font-size': 10,
+      fill: '#FFFDF9', 'font-weight': 700}, g);
+    tx.textContent = i + 1;
+    nodeEls[id].g.style.opacity = 1;
+  });
+  renderThread();
+}
+
+function renderThread() {
+  const th = DATA.threads[activeThread];
+  if (!th) return;
+  const list = th.nodes.map((id, i) => `<li data-id="${id}">${i + 1}. ${N[id].t}
+      <em>${SEC[N[id].s].name}</em></li>`).join('');
+  panel.innerHTML = `
+    <div class="sec-title">暗线</div>
+    <div class="card" style="padding:6px 13px 10px">
+      <h3 style="padding-top:8px">${th.name}</h3>
+      <div class="mini" style="margin-bottom:4px">按阅读 / 取材顺序排列，图上已用虚线串起。</div>
+      <ul class="linklist">${list}</ul>
+    </div>
+    <div class="mini">点任一条看详情；再点一次暗线按钮可取消。</div>`;
+  panel.querySelectorAll('.linklist li').forEach(li => {
+    li.onclick = () => show(+li.dataset.id);
+  });
+}
+
+function highlight(n) {
+  const keep = new Set([n.i]);
+  const paths = edgeByNode[n.i] || [];
+  paths.forEach(p => {
+    p.setAttribute('stroke-opacity', .75);
+    p.setAttribute('stroke', SEC[n.s].color);
+    p.setAttribute('stroke-width', 1.5);
+  });
+  edgeEls.forEach(e => {
+    if (paths.includes(e.path)) {
+      if (e.s !== n.i) { keep.add(e.s); nodeEls[e.s].circle.setAttribute('r', radiusOf(N[e.s]) + 2.2); }
+      if (e.t !== n.i) { keep.add(e.t); nodeEls[e.t].circle.setAttribute('r', radiusOf(N[e.t]) + 2.2); }
+    }
+  });
+  N.forEach(m => { if (!keep.has(m.i)) nodeEls[m.i].g.style.opacity = .16; });
+  nodeEls[n.i].circle.setAttribute('r', radiusOf(n) + 3.4);
+}
+
+function unhighlight() {
+  N.forEach(m => { nodeEls[m.i].g.style.opacity = 1; nodeEls[m.i].circle.setAttribute('r', radiusOf(m)); });
+  edgeEls.forEach(e => {
+    e.path.setAttribute('stroke', '#8A7A68');
+    e.path.setAttribute('stroke-opacity', .17);
+    e.path.setAttribute('stroke-width', .9);
+  });
+  if (matched) applyFilterDim();
+}
+
+function show(id) {
+  selected = id;
+  const n = N[id];
+  const outs = E.filter(e => e[0] === id).map(e => e[1]);
+  const ins = E.filter(e => e[1] === id).map(e => e[0]);
+  const uni = a => [...new Set(a)];
+  const o = uni(outs), ii = uni(ins);
+  const li = arr => arr.length ? arr.map(x => `<li data-id="${x}">${N[x].t} <em>${SEC[N[x].s].name}</em></li>`).join('')
+    : '<li style="cursor:default;color:#9C9187">暂无</li>';
+  panel.innerHTML = `
+    <div class="sec-title">笔记详情</div>
+    <div class="card">
+      <h3>${n.t}</h3>
+      <div class="path">${n.p}</div>
+      <div class="kv">
+        <span>板块 <i style="color:${SEC[n.s].color}">${SEC[n.s].name}</i></span>
+        <span>${n.u}</span>
+        <span>${n.k} KB</span>
+      </div>
+      <div class="kv">
+        <span>被引用 <i>${n.a}</i></span>
+        <span>引用他人 <i>${n.b}</i></span>
+        ${isIsland(n) ? '<span style="color:#B91C1C">孤岛：无入链无出链</span>' : ''}
+      </div>
+      ${n.tg.length ? '<div>' + n.tg.map(t => `<span class="pill">#${t}</span>`).join('') + '</div>' : ''}
+    </div>
+    <div class="sec-title">它指向（${o.length}）</div>
+    <ul class="linklist">${li(o)}</ul>
+    <div class="sec-title" style="margin-top:14px">指向它（${ii.length}）</div>
+    <ul class="linklist">${li(ii)}</ul>
+    <div class="mini">同一板块共 ${N.filter(m => m.s === n.s).length} 篇</div>`;
+  panel.querySelectorAll('.linklist li[data-id]').forEach(x => {
+    x.onclick = () => { show(+x.dataset.id); highlight(N[+x.dataset.id]); };
+  });
+  activeThread = null; clearThread(); highlight(n);
+}
+
+/* 悬停 */
+svg.addEventListener('mousemove', ev => {
+  const g = ev.target.closest('g[data-id]');
+  if (g) {
+    const id = +g.dataset.id, n = N[id], p = pos[id];
+    tip.innerHTML = `<b>${n.t}</b><span>${n.p}</span>`;
+    tip.style.left = ev.clientX + 'px';
+    tip.style.top = (ev.clientY - 12) + 'px';
+    tip.style.opacity = 1;
+    if (selected !== id) highlight(n);
+  } else {
+    tip.style.opacity = 0;
+    if (selected === null) unhighlight();
+  }
+});
+svg.addEventListener('mouseleave', () => { tip.style.opacity = 0; if (selected === null) unhighlight(); });
+svg.addEventListener('click', ev => {
+  const g = ev.target.closest('g[data-id]');
+  if (g) show(+g.dataset.id);
+});
+
+/* 缩放与平移 */
+let view = {x: 0, y: 0, k: 1};
+function applyView() { gRoot.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`); }
+document.querySelectorAll('.zoomctl button').forEach(b => {
+  b.onclick = () => {
+    const z = b.dataset.z;
+    if (z === 'reset') view = {x: 0, y: 0, k: 1};
+    else if (z === 'in') view.k = Math.min(3.2, view.k * 1.25);
+    else view.k = Math.max(.55, view.k / 1.25);
+    applyView();
+  };
+});
+svg.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = svg.getBoundingClientRect();
+  const mx = ev.clientX - r.left - r.width / 2;
+  const my = ev.clientY - r.top - r.height / 2;
+  const s = r.width / (VIEW * 2);
+  const px = (mx / s - view.x) / view.k, py = (my / s - view.y) / view.k;
+  const k2 = Math.max(.55, Math.min(3.2, view.k * (ev.deltaY < 0 ? 1.12 : 1 / 1.12)));
+  view.x = mx / s - px * k2; view.y = my / s - py * k2; view.k = k2;
+  applyView();
+}, {passive: false});
+
+let drag = null;
+svg.addEventListener('mousedown', ev => { drag = {x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y}; svg.classList.add('dragging'); });
+window.addEventListener('mousemove', ev => {
+  if (!drag) return;
+  const r = svg.getBoundingClientRect();
+  const s = r.width / (VIEW * 2);
+  view.x = drag.vx + (ev.clientX - drag.x) / s;
+  view.y = drag.vy + (ev.clientY - drag.y) / s;
+  applyView();
+});
+window.addEventListener('mouseup', () => { drag = null; svg.classList.remove('dragging'); });
+
+/* 搜索 */
+function applyFilterDim() {
+  N.forEach(n => {
+    nodeEls[n.i].g.style.opacity = matched.has(n.i) ? 1 : .1;
+  });
+  edgeEls.forEach(e => e.path.setAttribute('stroke-opacity', .05));
+}
+q.addEventListener('input', () => {
+  const v = q.value.trim().toLowerCase();
+  clearThread();
+  if (!v) {
+    matched = null;
+    N.forEach(n => nodeEls[n.i].g.style.opacity = 1);
+    edgeEls.forEach(e => e.path.setAttribute('stroke-opacity', .17));
+    basePanel(); hint.textContent = '点圆点看详情 · 悬停高亮关联 · 滚轮缩放';
+    return;
+  }
+  const hits = N.filter(n => (n.t + ' ' + n.p + ' ' + n.tg.join(' ')).toLowerCase().includes(v));
+  matched = new Set(hits.map(n => n.i));
+  applyFilterDim();
+  hint.textContent = `匹配 ${hits.length} 篇`;
+  panel.innerHTML = `<div class="sec-title">搜索结果 ${hits.length}</div>` +
+    (hits.length ? hits.map(n => `<button class="resultItem" data-id="${n.i}">${n.t}
+      <small>${n.p}</small></button>`).join('')
+      : '<div class="empty">没有匹配的笔记。试试「Agent」「投资」「乔布斯」。</div>');
+  panel.querySelectorAll('.resultItem').forEach(b => {
+    b.onclick = () => {
+      const id = +b.dataset.id;
+      show(id);
+      view = {x: 0, y: 0, k: 1}; applyView();
+    };
+  });
+});
+
+/* 图例 */
+const legend = document.getElementById('legend');
+DATA.sectors.forEach(s => {
+  const cnt = N.filter(n => n.s === s.id).length;
+  const d = document.createElement('span');
+  d.className = 'lg'; d.dataset.sec = s.id;
+  d.innerHTML = `<i style="background:${s.color}"></i>${s.name} <b>${cnt}</b>`;
+  d.title = s.desc;
+  d.onclick = () => {
+    if (filterSec === s.id) {
+      filterSec = null; unhighlight();
+      edgeEls.forEach(e => e.path.setAttribute('stroke-opacity', .17));
+    } else {
+      filterSec = s.id;
+      N.forEach(n => nodeEls[n.i].g.style.opacity = n.s === s.id ? 1 : .09);
+      edgeEls.forEach(e => e.path.setAttribute('stroke-opacity', .04));
+    }
+    legend.querySelectorAll('.lg').forEach(x => x.classList.toggle('on', x.dataset.sec === filterSec));
+    hint.textContent = filterSec ? `只看「${SEC[filterSec].name}」· 再点取消` : '点圆点看详情 · 悬停高亮关联 · 滚轮缩放';
+  };
+  legend.appendChild(d);
+});
+const sp = document.createElement('span');
+sp.className = 'sp';
+sp.textContent = '空心点 = 孤岛（无任何双链）｜数据源：Demo-Workspace 2026-12-08';
+legend.appendChild(sp);
+
+svg.setAttribute('viewBox', `${-VIEW} ${-VIEW} ${VIEW * 2} ${VIEW * 2}`);
+const routed = (function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const [k, v] = h.split('=');
+  if (k === 't' && DATA.threads[+v]) { toggleThread(+v); return true; }
+  if (k === 'n' && N[+v]) { show(+v); return true; }
+  if (k === 's' && SEC[v]) {
+    N.forEach(n => nodeEls[n.i].g.style.opacity = n.s === v ? 1 : .09);
+    edgeEls.forEach(e => e.path.setAttribute('stroke-opacity', .04));
+    filterSec = v;
+    legend.querySelectorAll('.lg').forEach(x => x.classList.toggle('on', x.dataset.sec === v));
+    return false;
+  }
+  return false;
+})();
+if (!routed) basePanel();
+applyView();
+</script>
+</body>
+</html>
