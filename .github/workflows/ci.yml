@@ -24,4 +24,8 @@ jobs:
       - name: Check Markdown YAML frontmatter
         run: |
           uv run --with pyyaml python3 .agents/skills/lint/scripts/frontmatter-check.py \
-            Writing Consulting CRM Notes Knowledge LifeOS Software Outputs 个人定位与原则.md
+            Writing Consulting CRM Notes Knowledge LifeOS Software Outputs \
+            个人定位与原则.md AGENTS.md README.md 知识库地图.md
+      - name: Check skill structure
+        run: |
+          uv run --with pyyaml python3 .agents/skills/lint/scripts/skill-check.py
