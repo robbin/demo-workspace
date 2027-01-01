@@ -24,11 +24,28 @@
 ## 快速开始
 
 1. 用 Obsidian（推荐 1.9 及以上版本，以支持原生 Bases 表格视图）选择「打开本地仓库」，指向本目录。
-2. 打开 `CRM/Contacts.base` 看看原生联系人表格，打开关系图谱（Graph View）看看人物之间的关联网络。
+2. 打开 `知识库地图.md` 看全库地形图，再打开 `CRM/Contacts.base` 看原生联系人表格，打开关系图谱（Graph View）看人物之间的关联网络。
 3. 启动 Pi Agent，将工作目录设为本目录，试着向它提问：
    - “帮我查一下北京有哪些做 AI 或投资的联系人，下周去出差优先约谁？”
    - “结合 `Notes/Clippings/` 和 `Writing/Framework/` 里的资料，给我出一份企业落地 AI Agent 的短报告，标注引用来源。”
    - “根据 `Consulting/Customers/` 里星河科技的需求，结合我过去的案例，起草一份培训与咨询提案框架。”
+
+## 内置技能
+
+`.agents/skills/` 下有 8 个技能，每个是一份 `SKILL.md`，说明某类任务该怎么做、产出放哪、有哪些红线。在 Pi Agent 里用 `/skill:名称` 调用，其他 Agent 直接读对应文件即可。
+
+| 技能 | 用途 |
+| --- | --- |
+| `query` | 按领域路由检索全库并回答，标明出处 |
+| `ingest` | 把 `Notes/` 的剪藏与碎片按方案提炼归档 |
+| `lint` | 五项健康检查：文件名/tag、孤立页、过时内容、缺链接、frontmatter |
+| `crm` | 51 位联系人管理、出差组局、互动记录 |
+| `create-article` | 文章项目与多平台发布物料 |
+| `save` | 把对话结论存档到 `Notes/Conversation/` |
+| `generate-document` | 长文排版为长图 PNG 或 A4 PDF |
+| `generate-slide` | 从笔记生成 16:9 演示稿 |
+
+试一句：`/skill:lint` 看健康检查报告，或 `/skill:query` 问「我之前怎么定 AI 落地的优先级」。
 
 ## 数据说明
 
